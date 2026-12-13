@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetalsTech | Custom HR Web App ERP</title>
+
+    <!-- Tailwind CSS & TW Elements -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tw-elements/dist/css/tw-elements.min.css" />
+
+    <!-- Latest HTMX -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <!-- Chart.js for Power BI Visuals -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        erpBg: '#090e1a',
+                        erpSidebar: '#0d1321',
+                        erpCard: '#111827',
+                        erpCardHover: '#161f33',
+                        erpBorder: '#1f2937',
+                        petalsBlue: '#3b71ca',
+                        petalsLightBlue: '#6b9ae6',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-main: #090e1a;
+            --bg-sidebar: #0d1321;
+            --bg-card: #111827;
+            --bg-card-hover: #161f33;
+            --bg-surface: #0b111e;
+            --bg-input: #090e1a;
+            --bg-table-head: #0f172a;
+            --border-subtle: #1f2937;
+            --border-strong: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+        }
+
+        html:not(.dark) {
+            --bg-main: #f1f5f9;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f8fafc;
+            --bg-surface: #f8fafc;
+            --bg-input: #f8fafc;
+            --bg-table-head: #f1f5f9;
+            --border-subtle: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        aside#sidebar,
+        header,
+        section.erp-panel,
+        .kpi-card {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.22s ease;
+        }
+
+        aside#sidebar {
+            background-color: var(--bg-sidebar);
+            border-color: var(--border-subtle);
+            z-index: 45;
+        }
+
+        header {
+            background-color: color-mix(in srgb, var(--bg-main) 92%, transparent);
+            border-color: var(--border-subtle);
+        }
+
+        .erp-panel,
+        .kpi-card {
+            background-color: var(--bg-card);
+            border-color: var(--border-subtle);
+        }
+
+        .kpi-card:hover {
+            border-color: var(--border-strong);
+        }
+
+        /* Light mode overrides for dark-coded utility classes */
+        html:not(.dark) .bg-\[\#090e1a\],
+        html:not(.dark) .bg-\[\#0b111e\],
+        html:not(.dark) .bg-\[\#0d1321\],
+        html:not(.dark) .bg-\[\#111827\],
+        html:not(.dark) .bg-slate-900,
+        html:not(.dark) .bg-slate-900\/60,
+        html:not(.dark) .bg-slate-900\/40 {
+            background-color: var(--bg-surface) !important;
+        }
+
+        html:not(.dark) .bg-slate-800,
+        html:not(.dark) .bg-slate-800\/90,
+        html:not(.dark) .bg-slate-800\/70,
+        html:not(.dark) .bg-slate-800\/60 {
+            background-color: #e2e8f0 !important;
+            color: #1e293b !important;
+        }
+
+        html:not(.dark) .hover\:bg-erpCardHover:hover,
+        html:not(.dark) .hover\:bg-slate-800:hover,
+        html:not(.dark) .hover\:bg-slate-800\/70:hover,
+        html:not(.dark) .hover\:bg-slate-800\/50:hover,
+        html:not(.dark) .hover\:bg-slate-700:hover {
+            background-color: #e2e8f0 !important;
+        }
+
+        html:not(.dark) .border-erpBorder,
+        html:not(.dark) .border-slate-800,
+        html:not(.dark) .border-slate-700,
+        html:not(.dark) .divide-erpBorder > * + *,
+        html:not(.dark) .divide-slate-800 > * + * {
+            border-color: var(--border-subtle) !important;
+        }
+
+        html:not(.dark) .text-white {
+            color: #0f172a !important;
+        }
+
+        html:not(.dark) .text-slate-200,
+        html:not(.dark) .text-slate-300 {
+            color: #334155 !important;
+        }
+
+        html:not(.dark) .text-slate-400,
+        html:not(.dark) .text-slate-500 {
+            color: #64748b !important;
+        }
+
+        html:not(.dark) .text-blue-300,
+        html:not(.dark) .text-blue-200 {
+            color: #1d4ed8 !important;
+        }
+
+        html:not(.dark) .text-amber-300,
+        html:not(.dark) .text-amber-400 {
+            color: #b45309 !important;
+        }
+
+        html:not(.dark) .text-emerald-400 {
+            color: #047857 !important;
+        }
+
+        html:not(.dark) input,
+        html:not(.dark) select {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        .sidebar-item-active {
+            background: linear-gradient(90deg, rgba(59, 113, 202, 0.22) 0%, rgba(59, 113, 202, 0.05) 100%);
+            border-left: 3px solid #3b71ca;
+            color: #60a5fa !important;
+        }
+        html:not(.dark) .sidebar-item-active {
+            color: #1d4ed8 !important;
+            background: linear-gradient(90deg, rgba(59, 113, 202, 0.16) 0%, rgba(59, 113, 202, 0.03) 100%);
+        }
+
+        .subtab-active {
+            background-color: rgba(59, 113, 202, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.5);
+            color: #93c5fd;
+        }
+        html:not(.dark) .subtab-active {
+            color: #1d4ed8;
+            background-color: rgba(59, 113, 202, 0.12);
+            border-color: rgba(29, 78, 216, 0.35);
+        }
+
+        .kpi-card {
+            border-radius: 0.75rem;
+            transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.2s ease;
+        }
+        .erp-panel {
+            border-radius: 0.85rem;
+        }
+        @keyframes tickerSlide {
+            0% { transform: translateX(15%); }
+            50% { transform: translateX(-15%); }
+            100% { transform: translateX(15%); }
+        }
+        .pbi-ticker {
+            display: inline-block;
+            white-space: nowrap;
+            animation: tickerSlide 14s ease-in-out infinite;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- Reusable PetalsTech SVG Logo Template -->
+    <template id="petalstech-logo-template">
+        <span class="inline-flex items-center gap-2 select-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" class="h-8 w-auto" role="img" aria-label="PetalsTech Logo">
+                <defs>
+                    <linearGradient id="ptBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#4a7fd4" />
+                        <stop offset="100%" stop-color="#3565b8" />
+                    </linearGradient>
+                </defs>
+                <!-- Rounded Square Blue Icon -->
+                <rect x="2" y="2" width="44" height="44" rx="10" ry="10" fill="url(#ptBadgeGrad)" />
+                <!-- Outer & Inner Concentric Rings -->
+                <circle cx="24" cy="24" r="18.5" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.92" />
+                <circle cx="24" cy="24" r="15.2" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.88" />
+                <!-- Stylized Script 'P' -->
+                <path d="M17.5 34.5 C19.2 28.5 21.2 20.5 22.8 14.5 C23.2 13.0 24.4 12.6 26.2 12.6 C30.5 12.6 32.8 14.6 32.2 18.2 C31.6 21.8 28.2 24.2 23.4 24.2 L21.4 24.2 M18.5 20.2 L29.5 17.8"
+                      fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M16.2 34.5 L20.4 34.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                <!-- Brand Wordmark: PetalsTech -->
+                <text x="54" y="31" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22" letter-spacing="-0.4">
+                    <tspan font-weight="800" fill="#3b71ca">Petals</tspan><tspan font-weight="300" fill="#6898e3">Tech</tspan>
+                </text>
+            </svg>
+        </span>
+    </template>
+
+    <!-- MOBILE SIDEBAR BACKDROP OVERLAY -->
+    <div id="mobile-sidebar-backdrop" onclick="closeSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+
+        <!-- LEFT SIDEBAR NAVIGATION -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 border-r flex flex-col justify-between -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none overflow-y-auto">
+            <div>
+                <!-- Mobile Close Bar -->
+                <div class="flex lg:hidden items-center justify-between px-4 py-3 border-b border-erpBorder bg-[#090e1a]/60">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Navigation Menu</span>
+                    <button type="button" onclick="closeSidebar()" aria-label="Close navigation menu"
+                        class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Brand Logo + User Profile Header -->
+                <div class="p-5 text-center border-b border-erpBorder">
+                    <div id="sidebar-brand-logo" class="flex justify-center mb-3"></div>
+                    <div class="w-14 h-14 mx-auto rounded-full bg-blue-500/20 border-2 border-blue-400 flex items-center justify-center text-blue-300 font-extrabold text-lg tracking-wider shadow-lg">
+                        AA
+                    </div>
+                    <h2 class="mt-2.5 text-sm font-bold text-white tracking-wide">Adetayo Ayomikun</h2>
+                    <p class="text-[11px] text-slate-400 truncate mt-0.5">hr.analytics@petalstech.com</p>
+                </div>
+
+                <!-- Primary ERP Module Navigation -->
+                <nav id="main-module-nav" class="p-3.5 space-y-1.5">
+                    <button type="button" onclick="switchModule('home')" id="nav-home"
+                        hx-get="#module-home" hx-trigger="click" hx-swap="none"
+                        class="sidebar-item-active w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-gauge-high text-blue-400 w-4"></i>
+                            <span>Home (Power BI)</span>
+                        </span>
+                    </button>
+
+                    <button type="button" onclick="switchModule('recruitment')" id="nav-recruitment"
+                        hx-get="#module-recruitment" hx-trigger="click" hx-swap="none"
+                        class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-user-plus text-amber-400 w-4"></i>
+                            <span>Recruitment</span>
+                        </span>
+                        <span class="text-[11px] bg-slate-800 text-amber-400 px-1.5 py-0.5 rounded font-mono" id="badge-recruitment">8</span>
+                    </button>
+
+                    <button type="button" onclick="switchModule('hrops')" id="nav-hrops"
+                        hx-get="#module-hrops" hx-trigger="click" hx-swap="none"
+                        class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-shield-halved text-emerald-400 w-4"></i>
+                            <span>HR Operations</span>
+                        </span>
+                        <span class="text-[11px] bg-slate-800 text-emerald-400 px-1.5 py-0.5 rounded font-mono" id="badge-hrops">4</span>
+                    </button>
+
+                    <button type="button" onclick="switchModule('compben')" id="nav-compben"
+                        hx-get="#module-compben" hx-trigger="click" hx-swap="none"
+                        class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-money-check-dollar text-blue-400 w-4"></i>
+                            <span>Compensation & Benefit</span>
+                        </span>
+                    </button>
+
+                    <button type="button" onclick="switchModule('performance')" id="nav-performance"
+                        hx-get="#module-performance" hx-trigger="click" hx-swap="none"
+                        class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-chart-line text-purple-400 w-4"></i>
+                            <span>Performance Management</span>
+                        </span>
+                    </button>
+
+                    <button type="button" onclick="switchModule('master')" id="nav-master"
+                        hx-get="#module-master" hx-trigger="click" hx-swap="none"
+                        class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-users-gear text-amber-400 w-4"></i>
+                            <span>Master Staff List </span>
+                        </span>
+                        <span class="text-[11px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded font-mono" id="badge-master">50</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="p-4 border-t border-erpBorder space-y-2.5">
+                <button type="button" onclick="closeSidebar(); openTransferModal();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-amber-400 hover:bg-amber-500/10 transition">
+                    <i class="fa-solid fa-right-left"></i>
+                    <span>Dept Transfer</span>
+                </button>
+                <button type="button" onclick="closeSidebar(); resetDemoData();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-emerald-400 hover:bg-emerald-500/10 transition">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Reset 50 Seed Records</span>
+                </button>
+                <div class="pt-2 border-t border-erpBorder/60 flex items-center justify-between text-[11px] text-slate-500 px-2">
+                    <span>PetalsTech HR ERP v2.6</span>
+                    <span class="text-emerald-500">● Live</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="flex-1 lg:ml-64 flex flex-col min-w-0">
+
+            <!-- TOP HEADER BAR -->
+            <header class="sticky top-0 z-20 backdrop-blur border-b px-4 sm:px-6 py-4">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="toggleSidebar()" id="mobile-menu-toggle-btn" aria-label="Toggle navigation menu" aria-expanded="false"
+                            class="lg:hidden p-2.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition">
+                            <i id="mobile-menu-toggle-icon" class="fa-solid fa-bars"></i>
+                        </button>
+                        <div class="hidden sm:flex w-9 h-9 rounded-lg bg-slate-800/90 border border-slate-700 items-center justify-center text-blue-400">
+                            <i class="fa-solid fa-building-user"></i>
+                        </div>
+                        <div>
+                            <h1 id="header-title" class="text-lg sm:text-xl font-bold text-white tracking-tight">PetalsTech HR Analytics & ERP</h1>
+                            <p id="header-subtitle" class="text-xs text-slate-400">Workforce overview, department history, recruitment pipeline, onboarding & payroll</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Dark / Light Mode Toggle Button -->
+                        <button type="button" onclick="toggleThemeMode()" id="theme-toggle-btn" title="Switch Dark / Light Mode"
+                            class="bg-erpCard hover:bg-slate-800 border border-erpBorder text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-2 transition">
+                            <i id="theme-toggle-icon" class="fa-solid fa-sun text-amber-400"></i>
+                            <span id="theme-toggle-label">Light Mode</span>
+                        </button>
+
+                        <select id="global-dept-filter" onchange="applyGlobalFilter()"
+                            class="bg-erpCard border border-erpBorder text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                            <option value="ALL">All Departments (10)</option>
+                            <option value="HR">HR</option>
+                            <option value="SALES">SALES</option>
+                            <option value="PROCUREMENT">PROCUREMENT</option>
+                            <option value="FINANCE">FINANCE</option>
+                            <option value="INVENTORY">INVENTORY</option>
+                            <option value="FULFILMENT">FULFILMENT</option>
+                            <option value="FLEET">FLEET</option>
+                            <option value="MAINTAINANCE">MAINTAINANCE</option>
+                            <option value="IT">IT</option>
+                            <option value="INTERNAL AUDIT AND CONTROL">INTERNAL AUDIT AND CONTROL</option>
+                        </select>
+
+                        <div class="hidden md:flex items-center bg-erpCard border border-erpBorder rounded-lg px-3 py-2 text-xs text-slate-300 font-mono">
+                            <i class="fa-regular fa-calendar text-blue-400 mr-2"></i>
+                            <span id="current-system-date">12/12/2026</span>
+                        </div>
+
+                        <button type="button" onclick="openTransferModal()"
+                            class="bg-erpCard hover:bg-slate-800 border border-erpBorder text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-2 transition">
+                            <i class="fa-solid fa-bolt text-amber-400"></i>
+                            <span>DEPT TRANSFER</span>
+                        </button>
+
+                        <button type="button" onclick="openAddStaffModal()"
+                            class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>NEW STAFF</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DYNAMIC CONTENT CONTAINER -->
+            <main id="erp-viewport" class="p-4 sm:p-6 space-y-6 flex-1">
+
+                <section id="kpi-strip" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="kpi-card border p-5 flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">ACTIVE WORKFORCE</p>
+                            <h3 class="text-2xl font-extrabold text-white mt-1.5 font-mono" id="kpi-active-staff">50</h3>
+                            <p class="text-xs text-emerald-400 mt-1" id="kpi-active-sub">Across 10 Core Departments</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card border p-5 flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">RECRUITMENT PIPELINE</p>
+                            <h3 class="text-2xl font-extrabold text-white mt-1.5 font-mono" id="kpi-recruitment-count">8</h3>
+                            <p class="text-xs text-blue-400 mt-1" id="kpi-ttf-avg">Avg Time-to-Fill: 19.4 Days</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card border p-5 flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">MONTHLY PAYROLL & COE</p>
+                            <h3 class="text-2xl font-extrabold text-white mt-1.5 font-mono" id="kpi-payroll-total">₦28,450,000</h3>
+                            <p class="text-xs text-purple-400 mt-1">Includes Pension, NHF & HMO</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                            <i class="fa-solid fa-naira-sign"></i>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card border p-5 flex items-start justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">CONFIRMED VS PROBATION</p>
+                            <h3 class="text-2xl font-extrabold text-white mt-1.5 font-mono" id="kpi-confirmed-ratio">39 / 11</h3>
+                            <p class="text-xs text-emerald-400 mt-1">90-Day Milestone Automated</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="erp-panel border p-4">
+                    <div id="module-subtabs-bar" class="flex flex-wrap items-center gap-2 border-b border-erpBorder pb-4 mb-5"></div>
+                    <div id="module-content-area"></div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- SLIDE-OVER OFFCANVAS: MASTER STAFF DETAILS & SCD2 DEPARTMENT HISTORY -->
+    <div id="staff-offcanvas-backdrop" onclick="closeStaffOffcanvas()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+    <aside id="staff-offcanvas" class="fixed top-0 right-0 h-full w-full max-w-2xl bg-[#0d1321] border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between bg-[#111827]">
+            <div class="flex items-center gap-3.5">
+                <div id="oc-avatar" class="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-400/50 flex items-center justify-center text-blue-300 font-bold text-lg font-mono">
+                    PT
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="oc-name" class="text-lg font-bold text-white">Staff Name</h3>
+                        <span id="oc-staff-id" class="px-2 py-0.5 text-xs font-mono rounded bg-slate-800 text-blue-300 border border-slate-700">PT-1001</span>
+                    </div>
+                    <p id="oc-role-dept" class="text-xs text-slate-400 mt-0.5">Job Role • Grade • Department</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeStaffOffcanvas()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="oc-body" class="p-6 overflow-y-auto flex-1 space-y-6"></div>
+
+        <div class="px-6 py-4 border-t border-slate-800 bg-[#111827] flex items-center justify-between">
+            <button type="button" id="oc-transfer-btn" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-2">
+                <i class="fa-solid fa-right-left"></i>
+                <span>Department Transfer</span>
+            </button>
+            <button type="button" onclick="closeStaffOffcanvas()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">
+                Close Drawer
+            </button>
+        </div>
+    </aside>
+
+    <!-- MODAL 1: ADD NEW STAFF TO SYSTEM -->
+    <div id="add-staff-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#111827] border border-slate-700 rounded-xl w-full max-w-2xl overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-[#0d1321]">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-blue-400"></i>
+                    <span>Onboard / Add New Staff to PetalsTech HR ERP</span>
+                </h3>
+                <button type="button" onclick="closeAddStaffModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="add-staff-form" onsubmit="handleCreateNewStaff(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name *</label>
+                        <input type="text" id="new-staff-name" required placeholder="e.g., Chinedu Okafor"
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Work Email *</label>
+                        <input type="email" id="new-staff-email" required placeholder="c.okafor@petalstech.com"
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Department *</label>
+                        <select id="new-staff-dept" required
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                            <option value="HR">HR</option>
+                            <option value="SALES">SALES</option>
+                            <option value="PROCUREMENT">PROCUREMENT</option>
+                            <option value="FINANCE">FINANCE</option>
+                            <option value="INVENTORY">INVENTORY</option>
+                            <option value="FULFILMENT">FULFILMENT</option>
+                            <option value="FLEET">FLEET</option>
+                            <option value="MAINTAINANCE">MAINTAINANCE</option>
+                            <option value="IT">IT</option>
+                            <option value="INTERNAL AUDIT AND CONTROL">INTERNAL AUDIT AND CONTROL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Job Role / Designation *</label>
+                        <input type="text" id="new-staff-role" required placeholder="e.g., Fleet Operations Specialist"
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Grade Level *</label>
+                        <select id="new-staff-grade" required
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                            <option value="General Manager">General Manager</option>
+                            <option value="Chief Human Capital Officer">Chief Human Capital Officer</option>
+                            <option value="Chief Financial Officer">Chief Financial Officer</option>
+                            <option value="Chief Technology Officer">Chief Technology Officer</option>
+                            <option value="Senior Manager">Senior Manager</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Executive" selected>Executive</option>
+                            <option value="Trainee">Trainee</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Gender</label>
+                        <select id="new-staff-gender"
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Resumption / Start Date *</label>
+                        <input type="date" id="new-staff-start" required value="2026-12-09"
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Monthly Gross Salary (₦) *</label>
+                        <input type="number" id="new-staff-salary" required value="450000" min="100000" step="10000"
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Highest Education Qualification</label>
+                        <input type="text" id="new-staff-edu" value="B.Sc. Second Class Upper"
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-lg bg-[#090e1a] border border-slate-800 space-y-2">
+                    <p class="text-xs font-bold text-amber-400 uppercase tracking-wider">HR Operations Verification Gate</p>
+                    <div class="flex flex-wrap gap-6 text-xs text-slate-300">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="new-staff-med" checked class="accent-emerald-500 w-4 h-4">
+                            <span>Medical Background Passed</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="new-staff-crim" checked class="accent-emerald-500 w-4 h-4">
+                            <span>Criminal Background Passed</span>
+                        </label>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Note: If both checks are passed, Staff ID is generated immediately and Education records are unlocked.</p>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeAddStaffModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+                        Save Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SCD2 DEPARTMENT TRANSFER ENGINE -->
+    <div id="transfer-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#111827] border border-slate-700 rounded-xl w-full max-w-lg overflow-hidden shadow-2xl">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-[#0d1321]">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-right-left text-amber-400"></i>
+                    <span>Department Transfer</span>
+                </h3>
+                <button type="button" onclick="closeTransferModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSCD2Transfer(event)" class="p-6 space-y-4">
+                <div class="p-3 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-blue-200">
+                    <strong>Automated Rule:</strong> Selecting a new department and effective start date automatically closes the staff's active department row by setting its <code>end_date</code> equal to the new department's <code>start_date</code>.
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Select Staff Member *</label>
+                    <select id="transfer-staff-select" onchange="updateTransferCurrentInfo()" required
+                        class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    </select>
+                </div>
+
+                <div id="transfer-current-box" class="p-3 rounded-lg bg-[#090e1a] border border-slate-800 text-xs space-y-1"></div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Destination Department *</label>
+                    <select id="transfer-new-dept" required
+                        class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                        <option value="HR">HR</option>
+                        <option value="SALES">SALES</option>
+                        <option value="PROCUREMENT">PROCUREMENT</option>
+                        <option value="FINANCE">FINANCE</option>
+                        <option value="INVENTORY">INVENTORY</option>
+                        <option value="FULFILMENT">FULFILMENT</option>
+                        <option value="FLEET">FLEET</option>
+                        <option value="MAINTAINANCE">MAINTAINANCE</option>
+                        <option value="IT">IT</option>
+                        <option value="INTERNAL AUDIT AND CONTROL">INTERNAL AUDIT AND CONTROL</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">New Grade Level *</label>
+                        <select id="transfer-new-grade" required
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                            <option value="General Manager">General Manager</option>
+                            <option value="Chief Human Capital Officer">Chief Human Capital Officer</option>
+                            <option value="Chief Financial Officer">Chief Financial Officer</option>
+                            <option value="Chief Technology Officer">Chief Technology Officer</option>
+                            <option value="Senior Manager">Senior Manager</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Executive">Executive</option>
+                            <option value="Trainee">Trainee</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">New Job Role *</label>
+                        <input type="text" id="transfer-new-role" required placeholder="e.g., Inventory Control Lead"
+                            class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">New Department Start Date (Auto-Closes Previous Dept) *</label>
+                    <input type="date" id="transfer-start-date" required value="2026-12-09"
+                        class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeTransferModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+                        Submit Transfer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="erp-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/50 text-white text-xs shadow-2xl">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="erp-toast-msg">Action completed successfully.</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/tw-elements/dist/js/tw-elements.umd.min.js"></script>
+
+    <script>
+        const DEPARTMENTS = [
+            "HR", "SALES", "PROCUREMENT", "FINANCE", "INVENTORY",
+            "FULFILMENT", "FLEET", "MAINTAINANCE", "IT", "INTERNAL AUDIT AND CONTROL"
+        ];
+
+        const GRADE_LEVELS = [
+            "General Manager",
+            "Chief Human Capital Officer",
+            "Chief Financial Officer",
+            "Chief Technology Officer",
+            "Senior Manager",
+            "Manager",
+            "Supervisor",
+            "Executive",
+            "Trainee"
+        ];
+
+        const MODULE_TABS = {
+            home: [
+                { id: 'pbi_overview', label: 'WORKFORCE OVERVIEW (BI)', icon: 'fa-chart-area' },
+                { id: 'pbi_turnover', label: 'TURNOVER & RETENTION RATES (BI)', icon: 'fa-table-list' },
+                { id: 'pbi_payroll', label: 'PAYROLL & DEPT ANALYTICS (BI)', icon: 'fa-chart-pie' }
+            ],
+            recruitment: [
+                { id: 'rec_vacancy', label: 'VACANCY DECLARATION', icon: 'fa-bullhorn' },
+                { id: 'rec_shortlisted', label: 'CANDIDATE SHORTLISTED', icon: 'fa-list-check' },
+                { id: 'rec_screened', label: 'CANDIDATE SCREENED', icon: 'fa-filter' },
+                { id: 'rec_interview', label: 'INTERVIEW STAGE', icon: 'fa-comments' },
+                { id: 'rec_ttf', label: 'TIME-TO-FILL', icon: 'fa-stopwatch' }
+            ],
+            hrops: [
+                { id: 'ops_medical', label: 'MEDICAL BACKGROUND CHECKING', icon: 'fa-notes-medical' },
+                { id: 'ops_criminal', label: 'CRIMINAL BACKGROUND CHECKING', icon: 'fa-fingerprint' },
+                { id: 'ops_education_id', label: 'EDUCATION RECORDS & STAFF ID GEN', icon: 'fa-id-card-clip' }
+            ],
+            compben: [
+                { id: 'cb_newhire', label: 'NEW HIRE COMP & BEN PROCESS', icon: 'fa-hand-holding-dollar' },
+                { id: 'cb_payroll', label: 'MONTHLY PAYROLL REGISTER', icon: 'fa-file-invoice-dollar' },
+                { id: 'cb_coe', label: 'COST OF EMPLOYING (COE)', icon: 'fa-calculator' }
+            ],
+            performance: [
+                { id: 'perf_30', label: '30-DAYS PERFORMANCE', icon: 'fa-hourglass-start' },
+                { id: 'perf_60', label: '60-DAYS PERFORMANCE', icon: 'fa-hourglass-half' },
+                { id: 'perf_90', label: '90-DAYS & CONFIRMATION', icon: 'fa-circle-check' }
+            ],
+            master: [
+                { id: 'mst_directory', label: 'MASTER STAFF DIRECTORY (50+)', icon: 'fa-address-book' },
+                { id: 'mst_scd2_ledger', label: 'SCD2 DEPARTMENT HISTORY LEDGER', icon: 'fa-clock-rotate-left' }
+            ]
+        };
+
+        let state = {
+            themeMode: 'dark',
+            activeModule: 'home',
+            activeSubTab: 'pbi_overview',
+            deptFilter: 'ALL',
+            gradeFilter: 'ALL',
+            pbiSubChartMode: 'trend',
+            mobileMenuOpen: false,
+            staffList: [],
+            vacancies: [],
+            candidates: [],
+            onboardingQueue: []
+        };
+
+        let activeChartInstance = null;
+
+        /**
+         * Renders any data set as stacked cards on mobile (< lg) and as a standard table on large screens (lg+).
+         * rows: Array<{ cells: Array<{ label: string, value: string, cellClass?: string }>, rowClass?: string, rowAttrs?: string, itemClass?: string }>
+         */
+        function renderResponsiveTable({ headers = [], rows = [], wrapperClass = '', tableId = '', emptyMessage = 'No records found.' }) {
+            if (!rows || rows.length === 0) {
+                return `<div class="py-8 text-center text-xs text-slate-500 rounded-xl border border-erpBorder bg-slate-900/40">${emptyMessage}</div>`;
+            }
+
+            const mobileCards = rows.map(r => {
+                const itemClasses = `responsive-record-item p-4 rounded-xl bg-[#090e1a] border border-erpBorder space-y-2.5 shadow-sm transition ${r.itemClass || ''} ${r.rowClass || ''}`;
+                const fieldsHtml = r.cells.map(c => {
+                    const isRightAlign = (c.cellClass || '').includes('text-right');
+                    return `
+                        <div class="flex items-start justify-between gap-3 text-xs border-b border-slate-800/60 last:border-b-0 pb-2 last:pb-0">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">${c.label}</span>
+                            <div class="${isRightAlign ? 'text-right' : 'text-right sm:text-left'} text-slate-200 ${c.cellClass || ''}">${c.value}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `<div ${r.rowAttrs || ''} class="${itemClasses}">${fieldsHtml}</div>`;
+            }).join('');
+
+            const theadHtml = `
+                <thead class="text-slate-400 uppercase border-b border-erpBorder bg-slate-900 sticky top-0 z-10">
+                    <tr>
+                        ${headers.map(h => `<th class="py-3 px-4 ${h.alignClass || ''}">${h.label}</th>`).join('')}
+                    </tr>
+                </thead>
+            `;
+
+            const tbodyHtml = `
+                <tbody class="divide-y divide-erpBorder">
+                    ${rows.map(r => {
+                        const trClasses = `responsive-record-item hover:bg-erpCardHover transition ${r.rowClass || ''}`;
+                        const tdsHtml = r.cells.map(c => `<td class="py-3 px-4 ${c.cellClass || ''}">${c.value}</td>`).join('');
+                        return `<tr ${r.rowAttrs || ''} class="${trClasses}">${tdsHtml}</tr>`;
+                    }).join('')}
+                </tbody>
+            `;
+
+            return `
+                <div class="${wrapperClass}">
+                    <!-- Mobile Card View (< lg) -->
+                    <div class="lg:hidden space-y-3">
+                        ${mobileCards}
+                    </div>
+
+                    <!-- Desktop Table View (lg+) -->
+                    <div class="hidden lg:block overflow-x-auto">
+                        <table ${tableId ? `id="${tableId}"` : ''} class="w-full text-xs text-left">
+                            ${theadHtml}
+                            ${tbodyHtml}
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setSidebarState(isOpen) {
+            const sb = document.getElementById('sidebar');
+            const backdrop = document.getElementById('mobile-sidebar-backdrop');
+            const toggleBtn = document.getElementById('mobile-menu-toggle-btn');
+            const toggleIcon = document.getElementById('mobile-menu-toggle-icon');
+
+            state.mobileMenuOpen = Boolean(isOpen);
+
+            if (state.mobileMenuOpen) {
+                sb.classList.remove('-translate-x-full');
+                sb.classList.add('translate-x-0');
+                if (backdrop) backdrop.classList.remove('hidden');
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+                if (toggleIcon) toggleIcon.className = 'fa-solid fa-xmark';
+            } else {
+                sb.classList.add('-translate-x-full');
+                sb.classList.remove('translate-x-0');
+                if (backdrop) backdrop.classList.add('hidden');
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+                if (toggleIcon) toggleIcon.className = 'fa-solid fa-bars';
+            }
+        }
+
+        function toggleSidebar() {
+            setSidebarState(!state.mobileMenuOpen);
+        }
+
+        function closeSidebar() {
+            setSidebarState(false);
+        }
+
+        function applyThemeMode(mode) {
+            state.themeMode = mode;
+            const htmlEl = document.documentElement;
+            const iconEl = document.getElementById('theme-toggle-icon');
+            const labelEl = document.getElementById('theme-toggle-label');
+
+            if (mode === 'light') {
+                htmlEl.classList.remove('dark');
+                if (iconEl) iconEl.className = 'fa-solid fa-moon text-blue-600';
+                if (labelEl) labelEl.textContent = 'Dark Mode';
+            } else {
+                htmlEl.classList.add('dark');
+                if (iconEl) iconEl.className = 'fa-solid fa-sun text-amber-400';
+                if (labelEl) labelEl.textContent = 'Light Mode';
+            }
+
+            try {
+                localStorage.setItem('petalstech_erp_theme', mode);
+            } catch (_) {}
+
+            if (state.activeModule === 'home' && state.activeSubTab !== 'pbi_turnover') {
+                renderActiveView();
+            }
+        }
+
+        function toggleThemeMode() {
+            applyThemeMode(state.themeMode === 'dark' ? 'light' : 'dark');
+        }
+
+        function getBrandLogoHTML(extraClasses = '') {
+            const tpl = document.getElementById('petalstech-logo-template');
+            const wrapper = document.createElement('div');
+            wrapper.appendChild(tpl.content.cloneNode(true));
+            if (extraClasses) {
+                const svg = wrapper.querySelector('svg');
+                if (svg) svg.setAttribute('class', extraClasses);
+            }
+            return wrapper.innerHTML;
+        }
+
+        function buildSeedDataset() {
+            const firstNames = [
+                "Adebayo", "Chidinma", "Oluwaseun", "Ibrahim", "Ngozi", "Babajide", "Funmilayo", "Emeka", "Zainab", "Tunde",
+                "Kemi", "Chukwuma", "Amina", "Segun", "Ifunanya", "Damilola", "Musa", "Bolanle", "Uche", "Yusuf",
+                "Folake", "Obinna", "Halima", "Kayode", "Chioma", "Femi", "Sadiq", "Titilayo", "Nnamdi", "Hauwa",
+                "Gbolahan", "Amarachi", "Ridwan", "Omolara", "Kelechi", "Abubakar", "Bukola", "Ifeanyi", "Maryam", "Wale",
+                "Ebere", "Suleiman", "Yetunde", "Chinedu", "Fatima", "Rotimi", "Adaeze", "Kabiru", "Mojisola", "Tochukwu"
+            ];
+            const lastNames = [
+                "Olatunji", "Peter", "Adegoke", "Ezenwa", "George", "Ayinde", "Daramola", "Okafor", "Bello", "Adeyemi",
+                "Nwosu", "Abubakar", "Ogundipe", "Eze", "Lawal", "Balogun", "Okonkwo", "Danladi", "Fashola", "Ibe",
+                "Ojo", "Nwachukwu", "Garba", "Akinwale", "Obi", "Shehu", "Alabi", "Umeh", "Idris", "Oladipo",
+                "Chukwu", "Usman", "Adekunle", "Onuoha", "Sani", "Ogunleye", "Mba", "Tijjani", "Adeniyi", "Onyeka",
+                "Yakubu", "Olaniyan", "Ezeani", "Mohammed", "Afolabi", "Igwe", "Aliyu", "Oduwole", "Nnamani", "Bamidele"
+            ];
+
+            const rolesByDept = {
+                "HR": ["HR Business Partner", "Talent Acquisition Lead", "HR Data Analyst", "People Operations Executive", "HR Graduate Trainee"],
+                "SALES": ["Regional Sales Lead", "Enterprise Account Executive", "Key Account Manager", "Commercial Sales Specialist", "Sales Trainee"],
+                "PROCUREMENT": ["Senior Procurement Officer", "Vendor & Supply Chain Analyst", "Strategic Sourcing Specialist", "Procurement Executive", "Procurement Trainee"],
+                "FINANCE": ["Financial Controller", "Treasury & Payables Officer", "Financial Reporting Analyst", "Finance Executive", "Finance Trainee"],
+                "INVENTORY": ["Inventory Control Manager", "Stock Reconciliation Analyst", "Warehouse & Asset Supervisor", "Inventory Executive", "Inventory Trainee"],
+                "FULFILMENT": ["Order Fulfilment Lead", "Dispatch & Logistics Coordinator", "Fulfilment Supervisor", "Fulfilment Executive", "Fulfilment Trainee"],
+                "FLEET": ["Fleet Operations Manager", "Fleet Telemetry Specialist", "Transport Routing Supervisor", "Fleet Operations Executive", "Fleet Trainee"],
+                "MAINTAINANCE": ["Systems Maintenance Engineer", "Infrastructure Reliability Lead", "Facility Maintenance Supervisor", "Maintenance Executive", "Maintenance Trainee"],
+                "IT": ["Principal Platform Engineer", "Full-Stack ERP & Cloud Engineer", "DevOps & Systems Engineer", "Software & Data Executive", "Associate IT Trainee"],
+                "INTERNAL AUDIT AND CONTROL": ["Internal Control Lead", "Risk & Compliance Auditor", "Audit & Controls Supervisor", "Internal Audit Executive", "Audit Trainee"]
+            };
+
+            const degrees = [
+                "B.Sc. Computer Science", "B.Eng. Electrical & Electronics", "B.Sc. Accounting", "B.Sc. Economics",
+                "B.Sc. Human Resource Management", "B.Tech. Information Technology", "B.Sc. Supply Chain & Logistics",
+                "B.Sc. Statistics", "M.Sc. Business Administration", "B.Sc. Software Engineering"
+            ];
+
+            const salaryByGrade = {
+                "General Manager": 1450000,
+                "Chief Human Capital Officer": 1500000,
+                "Chief Financial Officer": 1500000,
+                "Chief Technology Officer": 1550000,
+                "Senior Manager": 980000,
+                "Manager": 760000,
+                "Supervisor": 560000,
+                "Executive": 410000,
+                "Trainee": 240000
+            };
+
+            const generatedStaff = [];
+
+            for (let i = 0; i < 50; i++) {
+                const deptIndex = i % DEPARTMENTS.length;
+                const currentDept = DEPARTMENTS[deptIndex];
+                const fname = firstNames[i];
+                const lname = lastNames[i];
+                const fullName = `${fname} ${lname}`;
+                const staffId = `PT-${String(1001 + i)}`;
+
+                let grade;
+                if (i === 0) grade = "Chief Technology Officer";
+                else if (i === 1) grade = "Chief Financial Officer";
+                else if (i === 2) grade = "Chief Human Capital Officer";
+                else if (i === 3) grade = "General Manager";
+                else {
+                    const operationalGrades = ["Senior Manager", "Manager", "Supervisor", "Executive", "Trainee"];
+                    grade = operationalGrades[(i - 4) % operationalGrades.length];
+                }
+
+                let role;
+                if (grade === "Chief Technology Officer") role = "Chief Technology Officer";
+                else if (grade === "Chief Financial Officer") role = "Chief Financial Officer";
+                else if (grade === "Chief Human Capital Officer") role = "Chief Human Capital Officer";
+                else if (grade === "General Manager") role = "General Manager";
+                else role = rolesByDept[currentDept][i % rolesByDept[currentDept].length];
+
+                const gross = salaryByGrade[grade] + ((i % 3) * 20000);
+                const gender = i % 2 === 0 ? "Male" : "Female";
+
+                const scd2History = [];
+                if (i % 3 === 0) {
+                    const prevDept = DEPARTMENTS[(deptIndex + 4) % DEPARTMENTS.length];
+                    const transferDate = `2026-0${(i % 8) + 1}-15`;
+                    scd2History.push({
+                        department: prevDept,
+                        grade: "Executive",
+                        role: rolesByDept[prevDept][3],
+                        start_date: "2024-06-01",
+                        end_date: transferDate,
+                        is_current: false
+                    });
+                    scd2History.push({
+                        department: currentDept,
+                        grade: grade,
+                        role: role,
+                        start_date: transferDate,
+                        end_date: null,
+                        is_current: true
+                    });
+                } else {
+                    const startYear = i < 35 ? "2025" : "2026";
+                    const startMonth = String((i % 9) + 1).padStart(2, '0');
+                    scd2History.push({
+                        department: currentDept,
+                        grade: grade,
+                        role: role,
+                        start_date: `${startYear}-${startMonth}-01`,
+                        end_date: null,
+                        is_current: true
+                    });
+                }
+
+                let d30 = "Passed (88%)";
+                let d60 = "Passed (91%)";
+                let d90 = "Passed (94%)";
+                let hasProbationFlag = false;
+                let employmentStatus = "Confirmed";
+
+                if (i >= 39 && i < 43) {
+                    d30 = "Passed (84%)";
+                    d60 = "In Progress";
+                    d90 = "Pending";
+                    employmentStatus = "Probation (30-60d)";
+                } else if (i >= 43 && i < 47) {
+                    d30 = "Passed (86%)";
+                    d60 = "Passed (89%)";
+                    d90 = "Due for Review";
+                    employmentStatus = "Probation (90d Review)";
+                } else if (i >= 47) {
+                    d30 = "Passed (76%)";
+                    d60 = "Passed (78%)";
+                    d90 = "Passed (82%)";
+                    hasProbationFlag = false;
+                    employmentStatus = "Ready for Confirmation";
+                }
+
+                generatedStaff.push({
+                    id: i + 1,
+                    staffId,
+                    name: fullName,
+                    email: `${fname.toLowerCase()}.${lname.toLowerCase()}@petalstech.com`,
+                    gender,
+                    department: currentDept,
+                    grade,
+                    role,
+                    jobType: grade === "Trainee" ? "Graduate Trainee" : "Full-Time",
+                    grossSalary: gross,
+                    basicSalary: Math.round(gross * 0.50),
+                    housingAllowance: Math.round(gross * 0.25),
+                    transportAllowance: Math.round(gross * 0.15),
+                    utilityAllowance: Math.round(gross * 0.10),
+                    employerPension: Math.round(gross * 0.10),
+                    employerNSITF: Math.round(gross * 0.01),
+                    hmoAnnualMonthly: 18500,
+                    medicalCheck: "Passed",
+                    criminalCheck: "Passed",
+                    education: degrees[i % degrees.length],
+                    idGenerated: true,
+                    perf30: d30,
+                    perf60: d60,
+                    perf90: d90,
+                    probationExtended: hasProbationFlag,
+                    status: employmentStatus,
+                    scd2History
+                });
+            }
+
+            state.staffList = generatedStaff;
+            state.vacancies = [
+                { reqId: "REQ-2026-01", title: "Senior Fleet Telemetry Engineer", grade: "Senior Manager", dept: "FLEET", openings: 2, openedDate: "2026-11-12", targetDate: "2026-12-12", hiringManager: "Abayomi Olateju", status: "Active" },
+                { reqId: "REQ-2026-02", title: "Inventory Reconciliation Specialist", grade: "Manager", dept: "INVENTORY", openings: 1, openedDate: "2026-11-18", targetDate: "2026-12-15", hiringManager: "Peter Benjamin", status: "Active" },
+                { reqId: "REQ-2026-03", title: "Internal Control & Audit Supervisor", grade: "Supervisor", dept: "INTERNAL AUDIT AND CONTROL", openings: 2, openedDate: "2026-11-05", targetDate: "2026-12-05", hiringManager: "Dapo Adegbola", status: "Final Stage" },
+                { reqId: "REQ-2026-04", title: "Full-Stack ERP & Cloud Engineer", grade: "Executive", dept: "IT", openings: 1, openedDate: "2026-11-22", targetDate: "2026-12-20", hiringManager: "Adetayo Ayomikun", status: "Active" },
+                { reqId: "REQ-2026-05", title: "Systems Maintenance Executive", grade: "Executive", dept: "MAINTAINANCE", openings: 3, openedDate: "2026-11-10", targetDate: "2026-12-10", hiringManager: "Weyinmi Ezenwa", status: "Active" },
+                { reqId: "REQ-2026-06", title: "Enterprise Sales Associate", grade: "Trainee", dept: "SALES", openings: 2, openedDate: "2026-11-25", targetDate: "2026-12-28", hiringManager: "Abayomi Olateju", status: "Active" }
+            ];
+
+            state.candidates = [
+                { candId: "CND-401", name: "Oluwatobi Martins", dept: "FLEET", grade: "Senior Manager", role: "Senior Fleet Telemetry Engineer", stage: "Shortlisted", score: 88, appliedDate: "2026-11-14", daysElapsed: 25, exp: "6 yrs" },
+                { candId: "CND-402", name: "Chisom Nwankwo", dept: "INVENTORY", grade: "Manager", role: "Inventory Reconciliation Specialist", stage: "Shortlisted", score: 91, appliedDate: "2026-11-20", daysElapsed: 19, exp: "5 yrs" },
+                { candId: "CND-403", name: "Bashir Danjuma", dept: "INTERNAL AUDIT AND CONTROL", grade: "Supervisor", role: "Internal Control & Audit Supervisor", stage: "Screened", score: 85, appliedDate: "2026-11-08", daysElapsed: 31, exp: "7 yrs" },
+                { candId: "CND-404", name: "Temitope Aluko", dept: "IT", grade: "Executive", role: "Full-Stack ERP & Cloud Engineer", stage: "Screened", score: 94, appliedDate: "2026-11-24", daysElapsed: 15, exp: "4 yrs" },
+                { candId: "CND-405", name: "Gbenga Ogunyemi", dept: "MAINTAINANCE", grade: "Executive", role: "Systems Maintenance Executive", stage: "Interview Stage", score: 89, appliedDate: "2026-11-12", daysElapsed: 27, exp: "8 yrs" },
+                { candId: "CND-406", name: "Nneka Okolie", dept: "SALES", grade: "Trainee", role: "Enterprise Sales Associate", stage: "Interview Stage", score: 92, appliedDate: "2026-11-26", daysElapsed: 13, exp: "2 yrs" },
+                { candId: "CND-407", name: "Samson Adeoti", dept: "FINANCE", grade: "Manager", role: "Treasury Reconciliation Manager", stage: "Offer Accepted", score: 95, appliedDate: "2026-11-01", daysElapsed: 18, exp: "6 yrs" },
+                { candId: "CND-408", name: "Zainab Sule", dept: "PROCUREMENT", grade: "Executive", role: "Strategic Procurement Executive", stage: "Offer Accepted", score: 90, appliedDate: "2026-11-04", daysElapsed: 21, exp: "5 yrs" }
+            ];
+
+            state.onboardingQueue = [
+                {
+                    tempId: "ONB-901",
+                    name: "Samson Adeoti",
+                    email: "samson.adeoti@petalstech.com",
+                    dept: "FINANCE",
+                    grade: "Manager",
+                    role: "Treasury Reconciliation Manager",
+                    grossSalary: 760000,
+                    medicalStatus: "Passed",
+                    criminalStatus: "Passed",
+                    educationLogged: "B.Sc. Accounting (UNILAG) - Verified",
+                    generatedStaffId: "PT-1051",
+                    converted: false
+                },
+                {
+                    tempId: "ONB-902",
+                    name: "Zainab Sule",
+                    email: "zainab.sule@petalstech.com",
+                    dept: "PROCUREMENT",
+                    grade: "Executive",
+                    role: "Strategic Procurement Executive",
+                    grossSalary: 430000,
+                    medicalStatus: "Passed",
+                    criminalStatus: "Pending Police Clearance",
+                    educationLogged: "",
+                    generatedStaffId: null,
+                    converted: false
+                },
+                {
+                    tempId: "ONB-903",
+                    name: "Victor Olowookere",
+                    email: "victor.olowookere@petalstech.com",
+                    dept: "FULFILMENT",
+                    grade: "Supervisor",
+                    role: "Fulfilment Operations Supervisor",
+                    grossSalary: 560000,
+                    medicalStatus: "Pending Lab Result",
+                    criminalStatus: "Passed",
+                    educationLogged: "",
+                    generatedStaffId: null,
+                    converted: false
+                },
+                {
+                    tempId: "ONB-904",
+                    name: "Blessing Udo",
+                    email: "blessing.udo@petalstech.com",
+                    dept: "HR",
+                    grade: "Trainee",
+                    role: "People Operations Trainee",
+                    grossSalary: 240000,
+                    medicalStatus: "Passed",
+                    criminalStatus: "Passed",
+                    educationLogged: "",
+                    generatedStaffId: null,
+                    converted: false
+                }
+            ];
+        }
+
+        function switchModule(moduleKey) {
+            state.activeModule = moduleKey;
+            state.activeSubTab = MODULE_TABS[moduleKey][0].id;
+
+            document.querySelectorAll('#main-module-nav button').forEach(btn => {
+                btn.classList.remove('sidebar-item-active');
+            });
+            const activeBtn = document.getElementById(`nav-${moduleKey}`);
+            if (activeBtn) activeBtn.classList.add('sidebar-item-active');
+
+            const titles = {
+                home: ["PetalsTech HR Analytics & Power BI Dashboard", "Interactive workforce overview, hiring trends, turnover & retention rates"],
+                recruitment: ["Recruitment & Talent Acquisition Pipeline", "Vacancy declarations, shortlisting, screening, interviews & time-to-fill metrics"],
+                hrops: ["HR Operations & Pre-Employment Verification", "Medical & criminal background checks, education logging & automated Staff ID generation"],
+                compben: ["Compensation, Benefits & Payroll Management", "New hire comp packages, monthly payroll register & total Cost of Employing (COE)"],
+                performance: ["Performance Management & Probation Tracking", "30-day, 60-day & 90-day appraisal checkpoints with automated confirmation"],
+                master: ["Master Staff Directory & SCD Type 2 Ledger", "Complete workforce roster with slide-over SCD2 department history offcanvas"]
+            };
+            document.getElementById('header-title').textContent = titles[moduleKey][0];
+            document.getElementById('header-subtitle').textContent = titles[moduleKey][1];
+
+            const kpiStrip = document.getElementById('kpi-strip');
+            kpiStrip.style.display = moduleKey === 'home' ? 'none' : 'grid';
+
+            closeSidebar();
+            renderModuleSubTabs();
+            renderActiveView();
+        }
+
+        function switchSubTab(subTabId) {
+            state.activeSubTab = subTabId;
+            renderModuleSubTabs();
+            renderActiveView();
+        }
+
+        function renderModuleSubTabs() {
+            const bar = document.getElementById('module-subtabs-bar');
+            const tabs = MODULE_TABS[state.activeModule] || [];
+
+            bar.innerHTML = tabs.map(tab => {
+                const isActive = tab.id === state.activeSubTab;
+                return `
+                    <button type="button" onclick="switchSubTab('${tab.id}')"
+                        hx-get="#${tab.id}" hx-trigger="click" hx-swap="none"
+                        class="px-4 py-2 rounded-lg text-xs font-bold tracking-wide uppercase flex items-center gap-2 transition ${
+                            isActive
+                            ? 'subtab-active'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
+                        }">
+                        <i class="fa-solid ${tab.icon}"></i>
+                        <span>${tab.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function applyGlobalFilter() {
+            state.deptFilter = document.getElementById('global-dept-filter').value;
+            updateGlobalKPIs();
+            renderActiveView();
+        }
+
+        function getFilteredStaff() {
+            return state.staffList.filter(s => {
+                const deptMatch = state.deptFilter === 'ALL' || s.department === state.deptFilter;
+                const gradeMatch = state.gradeFilter === 'ALL' || s.grade === state.gradeFilter;
+                return deptMatch && gradeMatch;
+            });
+        }
+
+        function updateGlobalKPIs() {
+            const list = getFilteredStaff();
+            document.getElementById('kpi-active-staff').textContent = list.length;
+            document.getElementById('badge-master').textContent = state.staffList.length;
+            document.getElementById('badge-recruitment').textContent = state.candidates.length;
+            document.getElementById('badge-hrops').textContent = state.onboardingQueue.filter(x => !x.converted).length;
+
+            const totalPayroll = list.reduce((sum, s) => sum + s.grossSalary, 0);
+            document.getElementById('kpi-payroll-total').textContent = formatNaira(totalPayroll);
+
+            const confirmed = list.filter(s => s.status === 'Confirmed').length;
+            const probation = list.length - confirmed;
+            document.getElementById('kpi-confirmed-ratio').textContent = `${confirmed} / ${probation}`;
+        }
+
+        function renderActiveView() {
+            const container = document.getElementById('module-content-area');
+            const tab = state.activeSubTab;
+
+            if (activeChartInstance) {
+                activeChartInstance.destroy();
+                activeChartInstance = null;
+            }
+
+            if (state.activeModule === 'home') {
+                renderPowerBIDashboard(container, tab);
+            } else if (state.activeModule === 'recruitment') {
+                renderRecruitmentModule(container, tab);
+            } else if (state.activeModule === 'hrops') {
+                renderHROpsModule(container, tab);
+            } else if (state.activeModule === 'compben') {
+                renderCompBenModule(container, tab);
+            } else if (state.activeModule === 'performance') {
+                renderPerformanceModule(container, tab);
+            } else if (state.activeModule === 'master') {
+                renderMasterStaffModule(container, tab);
+            }
+        }
+
+        function renderPowerBIDashboard(container, tab) {
+            const filtered = getFilteredStaff();
+            const hiredCount = 110 + (state.staffList.length - 50);
+            const activeCount = filtered.length + 26;
+            const exitedCount = 34;
+
+            const monthlyActive = [
+                { m: "Aug 2025", c: 51, color: "text-emerald-400" },
+                { m: "Sep 2025", c: 55, color: "text-blue-400" },
+                { m: "Oct 2025", c: 57, color: "text-emerald-400" },
+                { m: "Nov 2025", c: 65, color: "text-blue-400" },
+                { m: "Dec 2025", c: 67, color: "text-emerald-400" },
+                { m: "Jan 2026", c: 73, color: "text-blue-400" },
+                { m: "Feb 2026", c: 75, color: "text-blue-400" },
+                { m: "Mar 2026", c: 77, color: "text-blue-400" },
+                { m: "Apr 2026", c: 78, color: "text-emerald-400" },
+                { m: "May 2026", c: 78, color: "text-blue-400" },
+                { m: "Jun 2026", c: 77, color: "text-emerald-400" },
+                { m: "Jul 2026", c: 77, color: "text-blue-400" },
+                { m: "Aug 2026", c: 76, color: "text-emerald-400" },
+                { m: "Sep 2026", c: 78, color: "text-blue-400" },
+                { m: "Oct 2026", c: 76, color: "text-emerald-400" },
+                { m: "Nov 2026", c: 76, color: "text-blue-400" },
+                { m: "Dec 2026", c: 76 + (state.staffList.length - 50), color: "text-emerald-400" }
+            ];
+
+            const turnoverRowsData = [
+                ["2023", "Q4 2023", "1", "0%", "0%", "text-emerald-400", ""],
+                ["2024", "Q1 2024", "1", "100%", "0%", "text-emerald-400", ""],
+                ["2024", "Q2 2024", "3", "100%", "0%", "text-emerald-400", ""],
+                ["2024", "Q3 2024", "7", "100%", "0%", "text-emerald-400", ""],
+                ["2024", "Q4 2024", "10", "100%", "0%", "text-emerald-400", ""],
+                ["2025", "Q1 2025", "17", "100%", "0%", "text-emerald-400", ""],
+                ["2025", "Q2 2025", "41", "88%", "7%", "text-emerald-400", "text-amber-400"],
+                ["2025", "Q3 2025", "55", "75%", "22%", "text-amber-400", "text-rose-400"],
+                ["2025", "Q4 2025", "67", "94%", "5%", "text-emerald-400", ""],
+                ["2026", "Q1 2026", "77", "96%", "4%", "text-emerald-400", ""],
+                ["2026", "Q2 2026", "77", "95%", "5%", "text-emerald-400", ""],
+                ["2026", "Q3 2026", "78", "97%", "3%", "text-emerald-400", ""]
+            ];
+
+            const turnoverResponsive = renderResponsiveTable({
+                wrapperClass: "max-h-[340px] lg:overflow-y-auto",
+                headers: [
+                    { label: "Year" },
+                    { label: "Quarter" },
+                    { label: "Current Employee Count", alignClass: "text-right" },
+                    { label: "Retention Rate", alignClass: "text-right" },
+                    { label: "Turnover Rate", alignClass: "text-right" }
+                ],
+                rows: turnoverRowsData.map(([yr, qtr, cnt, ret, turn, retCls, turnCls], idx) => ({
+                    rowClass: idx % 2 === 1 ? "lg:bg-slate-900/40" : "",
+                    cells: [
+                        { label: "Year", value: `<span class="font-mono">${yr}</span>` },
+                        { label: "Quarter", value: `<span class="font-mono">${qtr}</span>` },
+                        { label: "Current Employee Count", value: `<span class="font-mono font-bold">${cnt}</span>`, cellClass: "text-right" },
+                        { label: "Retention Rate", value: `<span class="font-mono font-bold ${retCls}">${ret}</span>`, cellClass: "text-right" },
+                        { label: "Turnover Rate", value: `<span class="font-mono font-bold ${turnCls}">${turn}</span>`, cellClass: "text-right" }
+                    ]
+                }))
+            });
+
+            container.innerHTML = `
+                <div class="rounded-xl bg-[#0b111e] border border-slate-800 p-4 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="px-3 py-1.5 rounded-lg bg-white shadow flex items-center">
+                                ${getBrandLogoHTML('h-7 w-auto')}
+                            </div>
+                            <div>
+                                <span class="text-sm font-bold text-blue-400">HR Dashboard</span>
+                                <span class="text-xs italic text-slate-400 ml-2">Full insights • Power BI Embedded View</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-[240px] max-w-xl bg-black border-2 border-blue-900/80 rounded-lg px-4 py-1.5 overflow-hidden shadow-inner">
+                            <div class="pbi-ticker font-mono text-xs sm:text-sm font-bold text-blue-400 tracking-wider">
+                                PetalsTech Human Resources & Admin Dashboard • Live ERP Sync (50 Active Sample Records)
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-emerald-400">Good Morning, Adetayo!!</span>
+                            <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] font-mono text-blue-300">
+                                <span>11/1/2023</span>
+                                <span class="text-slate-500">→</span>
+                                <span>12/31/2026</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-3 space-y-3">
+                            <div class="p-3.5 rounded-xl bg-[#111827] border border-blue-500/30">
+                                <div class="flex justify-between text-[11px] font-bold text-blue-400 border-b border-slate-800 pb-1.5 mb-2">
+                                    <span>Filters</span>
+                                    <span>Values</span>
+                                </div>
+                                <p class="text-xs font-semibold text-blue-300 text-center py-2">
+                                    ${state.deptFilter === 'ALL' && state.gradeFilter === 'ALL'
+                                        ? 'All departments & grades displayed.'
+                                        : `${state.deptFilter} • ${state.gradeFilter}`}
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-[#111827] border border-blue-500/30 space-y-3">
+                                <button type="button" onclick="state.gradeFilter='ALL'; document.getElementById('global-dept-filter').value='ALL'; applyGlobalFilter();"
+                                    class="w-full py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-300 text-xs font-bold transition">
+                                    Clear all filters
+                                </button>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-blue-400 mb-1">Department</label>
+                                    <select onchange="document.getElementById('global-dept-filter').value=this.value; applyGlobalFilter();"
+                                        class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                                        <option value="ALL" ${state.deptFilter === 'ALL' ? 'selected' : ''}>All</option>
+                                        ${DEPARTMENTS.map(d => `<option value="${d}" ${state.deptFilter === d ? 'selected' : ''}>${d}</option>`).join('')}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-blue-400 mb-1">Grade Level</label>
+                                    <select onchange="state.gradeFilter=this.value; updateGlobalKPIs(); renderActiveView();"
+                                        class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                                        <option value="ALL" ${state.gradeFilter === 'ALL' ? 'selected' : ''}>All</option>
+                                        ${GRADE_LEVELS.map(g => `<option value="${g}" ${state.gradeFilter === g ? 'selected' : ''}>${g}</option>`).join('')}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-blue-400 mb-1">Gender</label>
+                                    <select class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                                        <option>All</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-blue-400 mb-1">Job Type</label>
+                                    <select class="w-full bg-[#090e1a] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                                        <option>All</option>
+                                        <option>Full-Time</option>
+                                        <option>Graduate Trainee</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="p-3.5 rounded-xl bg-[#111827] border border-slate-800 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[11px] text-slate-400">Hired Employees</p>
+                                        <p class="text-2xl font-extrabold text-white font-mono mt-0.5">${hiredCount}</p>
+                                    </div>
+                                    <div class="w-9 h-9 rounded-lg bg-lime-500/20 text-lime-400 flex items-center justify-center">
+                                        <i class="fa-solid fa-user-check"></i>
+                                    </div>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-[#111827] border border-slate-800 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[11px] text-slate-400">Net Employee</p>
+                                        <p class="text-2xl font-extrabold text-white font-mono mt-0.5">${activeCount}</p>
+                                    </div>
+                                    <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                        <i class="fa-solid fa-users-between-lines"></i>
+                                    </div>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-[#111827] border border-slate-800 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[11px] text-slate-400">Exited Employees</p>
+                                        <p class="text-2xl font-extrabold text-white font-mono mt-0.5">${exitedCount}</p>
+                                    </div>
+                                    <div class="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                                        <i class="fa-solid fa-user-xmark"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${tab === 'pbi_turnover' ? `
+                                <div class="p-4 rounded-xl bg-[#111827] border border-blue-500/30 space-y-3">
+                                    <div class="flex items-center justify-between border-b border-blue-500/30 pb-2">
+                                        <h4 class="text-sm font-extrabold text-emerald-400 tracking-wide uppercase">
+                                            HEADCOUNT TURNOVER RATE AND RETENTION RATE
+                                        </h4>
+                                        <span class="text-[11px] text-slate-400">Q4 2023 – Q3 2026</span>
+                                    </div>
+                                    ${turnoverResponsive}
+                                </div>
+                            ` : `
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="switchPBISubChart('trend')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${state.pbiSubChartMode === 'trend' ? 'bg-[#3b71ca] text-white' : 'bg-slate-900 text-slate-300 border border-slate-700'}">Headcount Hiring Trend</button>
+                                    <button type="button" onclick="switchPBISubChart('dept')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${state.pbiSubChartMode === 'dept' ? 'bg-[#3b71ca] text-white' : 'bg-slate-900 text-slate-300 border border-slate-700'}">Headcount by Department</button>
+                                    <button type="button" onclick="switchPBISubChart('grade')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${state.pbiSubChartMode === 'grade' ? 'bg-[#3b71ca] text-white' : 'bg-slate-900 text-slate-300 border border-slate-700'}">Headcount by Grade</button>
+                                    <button type="button" onclick="switchPBISubChart('gender')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${state.pbiSubChartMode === 'gender' ? 'bg-[#3b71ca] text-white' : 'bg-slate-900 text-slate-300 border border-slate-700'}">Headcount by Gender</button>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-[#111827] border border-blue-500/30">
+                                    <h4 id="pbi-chart-title" class="text-center text-sm font-bold text-blue-300 border-b border-blue-500/30 pb-2 mb-3">
+                                        Q3 2026 Employee Hiring Trend
+                                    </h4>
+                                    <div class="h-64">
+                                        <canvas id="pbiMainCanvas"></canvas>
+                                    </div>
+                                </div>
+                            `}
+                        </div>
+
+                        <div class="lg:col-span-3 p-4 rounded-xl bg-[#111827] border border-blue-500/30 flex flex-col">
+                            <h4 class="text-center text-xs font-extrabold text-blue-300 border-b border-blue-500/30 pb-2 mb-2">
+                                Number of Active Employees Per Month & Year
+                            </h4>
+                            <div class="flex justify-between text-[11px] font-bold text-blue-200 px-2 pb-1.5 border-b border-slate-800">
+                                <span>Month & Year</span>
+                                <span>Employee Count</span>
+                            </div>
+                            <div class="overflow-y-auto max-h-[360px] divide-y divide-slate-800/60 mt-1 pr-1 font-mono text-xs">
+                                ${monthlyActive.map(row => `
+                                    <div class="flex justify-between items-center py-1.5 px-2 hover:bg-slate-800/50 rounded">
+                                        <span class="font-bold ${row.color}">${row.m}</span>
+                                        <span class="font-extrabold ${row.color}">${row.c}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (tab !== 'pbi_turnover') {
+                setTimeout(() => renderPBIChartCanvas(tab === 'pbi_payroll' ? 'payroll' : state.pbiSubChartMode), 20);
+            }
+        }
+
+        function switchPBISubChart(mode) {
+            state.pbiSubChartMode = mode;
+            renderActiveView();
+        }
+
+        function renderPBIChartCanvas(mode) {
+            const canvas = document.getElementById('pbiMainCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const titleEl = document.getElementById('pbi-chart-title');
+            const isLight = state.themeMode === 'light';
+            const tickColor = isLight ? '#334155' : '#94a3b8';
+            const gridColor = isLight ? '#e2e8f0' : '#1f2937';
+
+            if (mode === 'trend') {
+                titleEl.textContent = "Employee Hiring Trend";
+                activeChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ["Apr 24","Jun 24","Jul 24","Aug 24","Oct 24","Nov 24","Jan 25","Feb 25","Mar 25","Apr 25","May 25","Jun 25","Jul 25","Aug 25","Sep 25","Oct 25","Nov 25","Dec 25","Jan 26","Feb 26","Mar 26","Apr 26","May 26","Jun 26","Jul 26","Aug 26","Sep 26"],
+                        datasets: [{
+                            label: 'Monthly Hires',
+                            data: [1, 1, 1, 1, 3, 2, 1, 3, 2, 2, 5, 6, 14, 10, 6, 7, 5, 9, 3, 6, 5, 4, 4, 1, 4, 4, 4],
+                            borderColor: '#3b71ca',
+                            backgroundColor: 'rgba(59, 113, 202, 0.35)',
+                            fill: true,
+                            tension: 0.25,
+                            pointBackgroundColor: '#16a34a',
+                            pointBorderColor: '#16a34a',
+                            pointStyle: 'triangle',
+                            pointRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: isLight ? '#047857' : '#4ade80', font: { size: 9 } }, grid: { display: false } },
+                            y: { ticks: { color: tickColor }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            } else if (mode === 'dept' || mode === 'payroll') {
+                titleEl.textContent = mode === 'payroll' ? "Monthly Gross Payroll by Department (₦ Millions)" : "Active Headcount Across 10 Departments";
+                const counts = DEPARTMENTS.map(d => {
+                    const deptStaff = state.staffList.filter(s => s.department === d);
+                    return mode === 'payroll'
+                        ? Number((deptStaff.reduce((a, b) => a + b.grossSalary, 0) / 1000000).toFixed(2))
+                        : deptStaff.length;
+                });
+                activeChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: DEPARTMENTS.map(d => d.length > 12 ? d.slice(0, 12) + '…' : d),
+                        datasets: [{
+                            label: mode === 'payroll' ? 'Payroll (₦M)' : 'Staff Count',
+                            data: counts,
+                            backgroundColor: '#3b71ca',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: tickColor, font: { size: 9 } }, grid: { display: false } },
+                            y: { ticks: { color: tickColor }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            } else if (mode === 'grade') {
+                titleEl.textContent = "Workforce Distribution by Grade Level";
+                const gradeCounts = GRADE_LEVELS.map(g => state.staffList.filter(s => s.grade === g).length);
+                activeChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: GRADE_LEVELS.map(g => g.length > 18 ? g.slice(0, 18) + '…' : g),
+                        datasets: [{ label: 'Headcount', data: gradeCounts, backgroundColor: '#16a34a', borderRadius: 6 }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+                            y: { ticks: { color: tickColor, font: { size: 10 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            } else if (mode === 'gender') {
+                titleEl.textContent = "Workforce Gender Diversity Split";
+                const males = state.staffList.filter(s => s.gender === 'Male').length;
+                const females = state.staffList.filter(s => s.gender === 'Female').length;
+                activeChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Male', 'Female'],
+                        datasets: [{ data: [males, females], backgroundColor: ['#3b71ca', '#f59e0b'], borderWidth: 0 }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: tickColor } } }
+                    }
+                });
+            }
+        }
+
+        function renderRecruitmentModule(container, tab) {
+            if (tab === 'rec_vacancy') {
+                const vacancyTable = renderResponsiveTable({
+                    headers: [
+                        { label: "Req ID" },
+                        { label: "Job Role" },
+                        { label: "Grade Level" },
+                        { label: "Department" },
+                        { label: "Openings" },
+                        { label: "Declared Date" },
+                        { label: "Hiring Manager" },
+                        { label: "Status" }
+                    ],
+                    rows: state.vacancies.map(v => ({
+                        cells: [
+                            { label: "Req ID", value: `<span class="font-mono font-bold text-amber-400">${v.reqId}</span>` },
+                            { label: "Job Role", value: `<span class="font-semibold text-white">${v.title}</span>` },
+                            { label: "Grade Level", value: `<span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 text-[11px] font-semibold">${v.grade}</span>` },
+                            { label: "Department", value: `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px]">${v.dept}</span>` },
+                            { label: "Openings", value: `<span class="font-mono">${v.openings}</span>` },
+                            { label: "Declared Date", value: `<span class="font-mono text-slate-400">${v.openedDate}</span>` },
+                            { label: "Hiring Manager", value: `<span class="text-slate-300">${v.hiringManager}</span>` },
+                            { label: "Status", value: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${v.status}</span>` }
+                        ]
+                    }))
+                });
+
+                container.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Approved Departmental Vacancy Declarations</h3>
+                            <p class="text-xs text-slate-400">Open requisitions with grade level & job role specifications</p>
+                        </div>
+                        <button type="button" onclick="addQuickVacancy()" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Declare New Vacancy
+                        </button>
+                    </div>
+                    ${vacancyTable}
+                `;
+            } else if (tab === 'rec_shortlisted' || tab === 'rec_screened' || tab === 'rec_interview') {
+                const stageMap = {
+                    rec_shortlisted: { label: "Shortlisted", next: "Screened", nextBtn: "Advance to Screened" },
+                    rec_screened: { label: "Screened", next: "Interview Stage", nextBtn: "Move to Interview" },
+                    rec_interview: { label: "Interview Stage", next: "Offer Accepted", nextBtn: "Approve & Send to HR Ops" }
+                };
+                const cfg = stageMap[tab];
+                const list = state.candidates.filter(c => c.stage === cfg.label);
+
+                const candidateTable = renderResponsiveTable({
+                    emptyMessage: `No candidates currently in ${cfg.label}.`,
+                    headers: [
+                        { label: "Cand ID" },
+                        { label: "Candidate Name" },
+                        { label: "Job Role" },
+                        { label: "Grade Level" },
+                        { label: "Department" },
+                        { label: "Score" },
+                        { label: "Stage" },
+                        { label: "Workflow Action", alignClass: "text-right" }
+                    ],
+                    rows: list.map(c => ({
+                        cells: [
+                            { label: "Cand ID", value: `<span class="font-mono text-amber-400 font-bold">${c.candId}</span>` },
+                            { label: "Candidate Name", value: `<span class="font-semibold text-white">${c.name}</span>` },
+                            { label: "Job Role", value: `<span class="text-slate-300">${c.role}</span>` },
+                            { label: "Grade Level", value: `<span class="text-blue-300">${c.grade}</span>` },
+                            { label: "Department", value: `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px]">${c.dept}</span>` },
+                            { label: "Score", value: `<span class="font-mono font-bold text-emerald-400">${c.score}%</span>` },
+                            { label: "Stage", value: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">${c.stage}</span>` },
+                            {
+                                label: "Workflow Action",
+                                cellClass: "text-right",
+                                value: `<button type="button" onclick="advanceCandidate('${c.candId}', '${cfg.next}')"
+                                    class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition">
+                                    ${cfg.nextBtn} →
+                                </button>`
+                            }
+                        ]
+                    }))
+                });
+
+                container.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white">Pipeline Stage: ${cfg.label} (${list.length})</h3>
+                        <p class="text-xs text-slate-400">Progress qualified candidates sequentially through recruitment gates into HR Operations onboarding</p>
+                    </div>
+                    ${candidateTable}
+                `;
+            } else if (tab === 'rec_ttf') {
+                const ttfTable = renderResponsiveTable({
+                    headers: [
+                        { label: "Candidate" },
+                        { label: "Job Role" },
+                        { label: "Grade" },
+                        { label: "Department" },
+                        { label: "Days Elapsed" },
+                        { label: "SLA Benchmark (25d)" },
+                        { label: "Current Status" }
+                    ],
+                    rows: state.candidates.map(c => {
+                        const withinSLA = c.daysElapsed <= 25;
+                        return {
+                            cells: [
+                                { label: "Candidate", value: `<span class="font-semibold text-white">${c.name}</span>` },
+                                { label: "Job Role", value: `<span class="text-slate-300">${c.role}</span>` },
+                                { label: "Grade", value: `<span class="text-blue-300">${c.grade}</span>` },
+                                { label: "Department", value: `<span class="font-mono text-slate-300">${c.dept}</span>` },
+                                { label: "Days Elapsed", value: `<span class="font-mono font-bold ${withinSLA ? 'text-emerald-400' : 'text-rose-400'}">${c.daysElapsed} Days</span>` },
+                                {
+                                    label: "SLA Benchmark (25d)",
+                                    value: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${withinSLA ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                                        ${withinSLA ? 'ON TRACK' : 'SLA BREACH (+' + (c.daysElapsed - 25) + 'd)'}
+                                    </span>`
+                                },
+                                { label: "Current Status", value: `<span class="text-slate-300">${c.stage}</span>` }
+                            ]
+                        };
+                    })
+                });
+
+                container.innerHTML = `
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Time-to-Fill (TTF) SLA Tracker</h3>
+                            <p class="text-xs text-slate-400">Benchmarking requisition days elapsed against PetalsTech's 25-day recruitment SLA</p>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold">
+                            Avg TTF: 19.4 Days (Within SLA)
+                        </span>
+                    </div>
+                    ${ttfTable}
+                `;
+            }
+        }
+
+        function advanceCandidate(candId, nextStage) {
+            const cand = state.candidates.find(c => c.candId === candId);
+            if (!cand) return;
+            cand.stage = nextStage;
+
+            if (nextStage === 'Offer Accepted') {
+                state.onboardingQueue.unshift({
+                    tempId: `ONB-${Math.floor(905 + Math.random() * 90)}`,
+                    name: cand.name,
+                    email: `${cand.name.toLowerCase().replace(/\s+/g, '.')}@petalstech.com`,
+                    dept: cand.dept,
+                    grade: cand.grade,
+                    role: cand.role,
+                    grossSalary: 450000,
+                    medicalStatus: "Pending Lab Result",
+                    criminalStatus: "Pending Police Clearance",
+                    educationLogged: "",
+                    generatedStaffId: null,
+                    converted: false
+                });
+                updateGlobalKPIs();
+                showToast(`${cand.name} accepted offer & moved to HR Operations background checks!`);
+            } else {
+                showToast(`${cand.name} moved to ${nextStage}.`);
+            }
+            renderActiveView();
+        }
+
+        function addQuickVacancy() {
+            const nextNum = state.vacancies.length + 1;
+            const dept = DEPARTMENTS[nextNum % DEPARTMENTS.length];
+            const grade = GRADE_LEVELS[nextNum % GRADE_LEVELS.length];
+            state.vacancies.unshift({
+                reqId: `REQ-2026-0${nextNum}`,
+                title: `${dept} ${grade} Specialist`,
+                grade: grade,
+                dept: dept,
+                openings: 1,
+                openedDate: "2026-12-09",
+                targetDate: "2027-01-08",
+                hiringManager: "Adetayo Ayomikun",
+                status: "Active"
+            });
+            showToast(`New vacancy declared for ${dept} (${grade}).`);
+            renderActiveView();
+        }
+
+        function renderHROpsModule(container, tab) {
+            if (tab === 'ops_medical') {
+                container.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white">Step 1: Pre-Employment Medical Background Checking</h3>
+                        <p class="text-xs text-slate-400">HMO partner fitness screening required before education logging & Staff ID issuance</p>
+                    </div>
+                    ${renderVerificationTable('medical')}
+                `;
+            } else if (tab === 'ops_criminal') {
+                container.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white">Step 2: Criminal & Guarantor Background Checking</h3>
+                        <p class="text-xs text-slate-400">Police character clearance & previous employer verification</p>
+                    </div>
+                    ${renderVerificationTable('criminal')}
+                `;
+            } else if (tab === 'ops_education_id') {
+                const eduTable = renderResponsiveTable({
+                    headers: [
+                        { label: "Onboard ID" },
+                        { label: "Candidate" },
+                        { label: "Job Role & Grade" },
+                        { label: "Department" },
+                        { label: "Medical" },
+                        { label: "Criminal" },
+                        { label: "Education Certificate Record" },
+                        { label: "Staff ID" },
+                        { label: "Action", alignClass: "text-right" }
+                    ],
+                    rows: state.onboardingQueue.map(item => {
+                        const gatePassed = item.medicalStatus === 'Passed' && item.criminalStatus === 'Passed';
+                        return {
+                            cells: [
+                                { label: "Onboard ID", value: `<span class="font-mono text-slate-400">${item.tempId}</span>` },
+                                { label: "Candidate", value: `<span class="font-bold text-white">${item.name}</span>` },
+                                { label: "Job Role & Grade", value: `<span class="text-slate-300">${item.role} <span class="text-blue-300">(${item.grade})</span></span>` },
+                                { label: "Department", value: `<span class="font-mono text-slate-300">${item.dept}</span>` },
+                                { label: "Medical", value: statusPill(item.medicalStatus) },
+                                { label: "Criminal", value: statusPill(item.criminalStatus) },
+                                {
+                                    label: "Education Record",
+                                    value: !gatePassed
+                                        ? `<span class="text-rose-400 italic"><i class="fa-solid fa-lock mr-1"></i> Locked (Pass both checks first)</span>`
+                                        : `<input type="text" value="${item.educationLogged}" onchange="syncEduInputs('${item.tempId}', this.value)" placeholder="Enter Degree & Institution..."
+                                            class="edu-sync-${item.tempId} bg-[#090e1a] border border-slate-700 rounded px-2.5 py-1 text-xs text-white w-full lg:w-52">`
+                                },
+                                {
+                                    label: "Staff ID",
+                                    value: `<span class="font-mono font-bold text-blue-300">${item.generatedStaffId ? item.generatedStaffId : '<span class="text-slate-500 font-sans font-normal">Not Generated</span>'}</span>`
+                                },
+                                {
+                                    label: "Action",
+                                    cellClass: "text-right",
+                                    value: !gatePassed
+                                        ? `<button type="button" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-500 cursor-not-allowed text-[11px] font-bold">Blocked</button>`
+                                        : item.converted
+                                            ? `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-check-double mr-1"></i> In Master List</span>`
+                                            : `<button type="button" onclick="finalizeOnboardingStaff('${item.tempId}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px]">
+                                                Log Edu & Issue Staff ID
+                                              </button>`
+                                }
+                            ]
+                        };
+                    })
+                });
+
+                container.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white">Step 3: Education Records Logging & Staff ID Generation</h3>
+                        <p class="text-xs text-slate-400">
+                            <span class="text-amber-400 font-semibold">Compliance Rule:</span> Education certificates and Staff ID generation remain locked until <strong>both</strong> Medical and Criminal background checks are marked <strong>Passed</strong>.
+                        </p>
+                    </div>
+                    ${eduTable}
+                `;
+            }
+        }
+
+        function syncEduInputs(tempId, val) {
+            document.querySelectorAll(`.edu-sync-${tempId}`).forEach(el => {
+                el.value = val;
+            });
+            const item = state.onboardingQueue.find(x => x.tempId === tempId);
+            if (item) item.educationLogged = val;
+        }
+
+        function renderVerificationTable(type) {
+            return renderResponsiveTable({
+                headers: [
+                    { label: "Onboard ID" },
+                    { label: "Candidate Name" },
+                    { label: "Department" },
+                    { label: "Job Role & Grade" },
+                    { label: type === 'medical' ? 'Medical Check Status' : 'Criminal Check Status' },
+                    { label: "Verification Action", alignClass: "text-right" }
+                ],
+                rows: state.onboardingQueue.map(item => {
+                    const currentVal = type === 'medical' ? item.medicalStatus : item.criminalStatus;
+                    return {
+                        cells: [
+                            { label: "Onboard ID", value: `<span class="font-mono text-amber-400">${item.tempId}</span>` },
+                            { label: "Candidate Name", value: `<span class="font-bold text-white">${item.name}</span>` },
+                            { label: "Department", value: `<span class="font-mono text-slate-300">${item.dept}</span>` },
+                            { label: "Job Role & Grade", value: `<span class="text-slate-300">${item.role} <span class="text-blue-300">(${item.grade})</span></span>` },
+                            { label: type === 'medical' ? 'Medical Status' : 'Criminal Status', value: statusPill(currentVal) },
+                            {
+                                label: "Verification Action",
+                                cellClass: "text-right",
+                                value: currentVal === 'Passed'
+                                    ? `<span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> Cleared</span>`
+                                    : `<button type="button" onclick="approveCheck('${item.tempId}', '${type}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px]">
+                                        Mark ${type === 'medical' ? 'Medical' : 'Criminal'} Passed
+                                      </button>`
+                            }
+                        ]
+                    };
+                })
+            });
+        }
+
+        function approveCheck(tempId, type) {
+            const item = state.onboardingQueue.find(x => x.tempId === tempId);
+            if (!item) return;
+            if (type === 'medical') item.medicalStatus = 'Passed';
+            if (type === 'criminal') item.criminalStatus = 'Passed';
+
+            const bothPassed = item.medicalStatus === 'Passed' && item.criminalStatus === 'Passed';
+            showToast(bothPassed
+                ? `${item.name} passed BOTH checks! Education logging & Staff ID unlocked.`
+                : `${item.name} ${type} check marked Passed.`
+            );
+            renderActiveView();
+        }
+
+        function finalizeOnboardingStaff(tempId) {
+            const item = state.onboardingQueue.find(x => x.tempId === tempId);
+            if (!item) return;
+            const syncedInput = document.querySelector(`.edu-sync-${tempId}`);
+            const rawVal = (syncedInput && syncedInput.value.trim()) || item.educationLogged || "B.Sc. Second Class Upper (Verified)";
+            item.educationLogged = rawVal;
+
+            const newStaffId = `PT-${1001 + state.staffList.length}`;
+            item.generatedStaffId = newStaffId;
+            item.converted = true;
+
+            state.staffList.unshift({
+                id: state.staffList.length + 1,
+                staffId: newStaffId,
+                name: item.name,
+                email: item.email,
+                gender: "Male",
+                department: item.dept,
+                grade: item.grade,
+                role: item.role,
+                jobType: item.grade === "Trainee" ? "Graduate Trainee" : "Full-Time",
+                grossSalary: item.grossSalary,
+                basicSalary: Math.round(item.grossSalary * 0.5),
+                housingAllowance: Math.round(item.grossSalary * 0.25),
+                transportAllowance: Math.round(item.grossSalary * 0.15),
+                utilityAllowance: Math.round(item.grossSalary * 0.10),
+                employerPension: Math.round(item.grossSalary * 0.10),
+                employerNSITF: Math.round(item.grossSalary * 0.01),
+                hmoAnnualMonthly: 18500,
+                medicalCheck: "Passed",
+                criminalCheck: "Passed",
+                education: rawVal,
+                idGenerated: true,
+                perf30: "Due in 30d",
+                perf60: "Pending",
+                perf90: "Pending",
+                probationExtended: false,
+                status: "Probation (New Hire)",
+                scd2History: [{
+                    department: item.dept,
+                    grade: item.grade,
+                    role: item.role,
+                    start_date: "2026-12-09",
+                    end_date: null,
+                    is_current: true
+                }]
+            });
+
+            updateGlobalKPIs();
+            showToast(`Education logged & ${newStaffId} generated for ${item.name}! Added to Master Staff List.`);
+            renderActiveView();
+        }
+
+        function renderCompBenModule(container, tab) {
+            const list = getFilteredStaff();
+
+            if (tab === 'cb_newhire') {
+                const recentHires = list.slice(0, 12);
+                const compTable = renderResponsiveTable({
+                    headers: [
+                        { label: "Staff ID" },
+                        { label: "Employee" },
+                        { label: "Job Role & Grade" },
+                        { label: "Basic (50%)", alignClass: "text-right" },
+                        { label: "Housing (25%)", alignClass: "text-right" },
+                        { label: "Transport (15%)", alignClass: "text-right" },
+                        { label: "Utility (10%)", alignClass: "text-right" },
+                        { label: "Gross Monthly", alignClass: "text-right" }
+                    ],
+                    rows: recentHires.map(s => ({
+                        cells: [
+                            { label: "Staff ID", value: `<span class="font-mono text-blue-300 font-bold">${s.staffId}</span>` },
+                            { label: "Employee", value: `<span class="font-semibold text-white">${s.name}</span>` },
+                            { label: "Job Role & Grade", value: `<span class="text-slate-300">${s.role} • <span class="text-blue-300">${s.grade}</span></span>` },
+                            { label: "Basic (50%)", value: `<span class="font-mono">${formatNaira(s.basicSalary)}</span>`, cellClass: "text-right" },
+                            { label: "Housing (25%)", value: `<span class="font-mono">${formatNaira(s.housingAllowance)}</span>`, cellClass: "text-right" },
+                            { label: "Transport (15%)", value: `<span class="font-mono">${formatNaira(s.transportAllowance)}</span>`, cellClass: "text-right" },
+                            { label: "Utility (10%)", value: `<span class="font-mono">${formatNaira(s.utilityAllowance)}</span>`, cellClass: "text-right" },
+                            { label: "Gross Monthly", value: `<span class="font-mono font-bold text-emerald-400">${formatNaira(s.grossSalary)}</span>`, cellClass: "text-right" }
+                        ]
+                    }))
+                });
+
+                container.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white">New Hire Compensation & Benefit Structuring</h3>
+                        <p class="text-xs text-slate-400">Automated salary split (50% Basic, 25% Housing, 15% Transport, 10% Utility) + HMO & Pension enrollment</p>
+                    </div>
+                    ${compTable}
+                `;
+            } else if (tab === 'cb_payroll') {
+                const payrollTable = renderResponsiveTable({
+                    wrapperClass: "max-h-[440px] lg:overflow-y-auto",
+                    headers: [
+                        { label: "Staff ID" },
+                        { label: "Name" },
+                        { label: "Grade & Dept" },
+                        { label: "Gross Pay", alignClass: "text-right" },
+                        { label: "Emp Pension (8%)", alignClass: "text-right" },
+                        { label: "PAYE Tax", alignClass: "text-right" },
+                        { label: "Net Pay", alignClass: "text-right" }
+                    ],
+                    rows: list.map(s => {
+                        const empPension = Math.round(s.grossSalary * 0.08);
+                        const paye = Math.round(s.grossSalary * 0.11);
+                        const net = s.grossSalary - empPension - paye;
+                        return {
+                            cells: [
+                                { label: "Staff ID", value: `<span class="font-mono text-blue-300">${s.staffId}</span>` },
+                                { label: "Name", value: `<span class="font-semibold text-white">${s.name}</span>` },
+                                { label: "Grade & Dept", value: `<span class="text-slate-300">${s.grade} • ${s.department}</span>` },
+                                { label: "Gross Pay", value: `<span class="font-mono">${formatNaira(s.grossSalary)}</span>`, cellClass: "text-right" },
+                                { label: "Emp Pension (8%)", value: `<span class="font-mono text-slate-400">-${formatNaira(empPension)}</span>`, cellClass: "text-right" },
+                                { label: "PAYE Tax", value: `<span class="font-mono text-rose-400">-${formatNaira(paye)}</span>`, cellClass: "text-right" },
+                                { label: "Net Pay", value: `<span class="font-mono font-bold text-emerald-400">${formatNaira(net)}</span>`, cellClass: "text-right" }
+                            ]
+                        };
+                    })
+                });
+
+                container.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white">December 2026 Monthly Payroll Schedule (${list.length} Staff)</h3>
+                            <p class="text-xs text-slate-400">Statutory PAYE tax, 8% Employee Pension, and Net Disbursement register</p>
+                        </div>
+                        <button type="button" onclick="showToast('December 2026 PetalsTech Bank Schedule CSV exported!')" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+                            <i class="fa-solid fa-file-export mr-1"></i> Export Payroll Schedule
+                        </button>
+                    </div>
+                    ${payrollTable}
+                `;
+            } else if (tab === 'cb_coe') {
+                const coeTable = renderResponsiveTable({
+                    wrapperClass: "max-h-[440px] lg:overflow-y-auto",
+                    headers: [
+                        { label: "Staff ID" },
+                        { label: "Employee" },
+                        { label: "Grade & Dept" },
+                        { label: "Gross Salary", alignClass: "text-right" },
+                        { label: "Employer Pension (10%)", alignClass: "text-right" },
+                        { label: "NSITF (1%)", alignClass: "text-right" },
+                        { label: "HMO Plan", alignClass: "text-right" },
+                        { label: "Total Monthly COE", alignClass: "text-right" }
+                    ],
+                    rows: list.map(s => {
+                        const totalCOE = s.grossSalary + s.employerPension + s.employerNSITF + s.hmoAnnualMonthly;
+                        return {
+                            cells: [
+                                { label: "Staff ID", value: `<span class="font-mono text-blue-300">${s.staffId}</span>` },
+                                { label: "Employee", value: `<span class="font-semibold text-white">${s.name}</span>` },
+                                { label: "Grade & Dept", value: `<span class="text-slate-300">${s.grade} • ${s.department}</span>` },
+                                { label: "Gross Salary", value: `<span class="font-mono">${formatNaira(s.grossSalary)}</span>`, cellClass: "text-right" },
+                                { label: "Employer Pension (10%)", value: `<span class="font-mono text-blue-400">${formatNaira(s.employerPension)}</span>`, cellClass: "text-right" },
+                                { label: "NSITF (1%)", value: `<span class="font-mono text-slate-400">${formatNaira(s.employerNSITF)}</span>`, cellClass: "text-right" },
+                                { label: "HMO Plan", value: `<span class="font-mono text-slate-400">${formatNaira(s.hmoAnnualMonthly)}</span>`, cellClass: "text-right" },
+                                { label: "Total Monthly COE", value: `<span class="font-mono font-bold text-amber-400">${formatNaira(totalCOE)}</span>`, cellClass: "text-right" }
+                            ]
+                        };
+                    })
+                });
+
+                container.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white">Total Cost of Employing (COE) Analysis</h3>
+                        <p class="text-xs text-slate-400">Full employer liability: Gross Salary + 10% Employer Pension + 1% NSITF + Monthly HMO Premium</p>
+                    </div>
+                    ${coeTable}
+                `;
+            }
+        }
+
+        function renderPerformanceModule(container, tab) {
+            const list = getFilteredStaff();
+
+            const perfTable = renderResponsiveTable({
+                wrapperClass: "max-h-[450px] lg:overflow-y-auto",
+                headers: [
+                    { label: "Staff ID" },
+                    { label: "Employee" },
+                    { label: "Grade & Dept" },
+                    { label: "30-Days Review" },
+                    { label: "60-Days Review" },
+                    { label: "90-Days Review" },
+                    { label: "Probation Flag" },
+                    { label: "Employment Status" },
+                    { label: "Action", alignClass: "text-right" }
+                ],
+                rows: list.map(s => ({
+                    cells: [
+                        { label: "Staff ID", value: `<span class="font-mono text-blue-300 font-bold">${s.staffId}</span>` },
+                        { label: "Employee", value: `<span class="font-semibold text-white">${s.name}</span>` },
+                        { label: "Grade & Dept", value: `<span class="text-slate-300">${s.grade} • <span class="font-mono text-xs">${s.department}</span></span>` },
+                        { label: "30-Days Review", value: `<span class="font-mono text-emerald-400">${s.perf30}</span>` },
+                        { label: "60-Days Review", value: `<span class="font-mono ${s.perf60.includes('Passed') ? 'text-emerald-400' : 'text-amber-400'}">${s.perf60}</span>` },
+                        { label: "90-Days Review", value: `<span class="font-mono ${s.perf90.includes('Passed') ? 'text-emerald-400' : 'text-blue-400'}">${s.perf90}</span>` },
+                        {
+                            label: "Probation Flag",
+                            value: `<span class="px-2 py-0.5 rounded text-[11px] font-bold ${s.probationExtended ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-300'}">
+                                ${s.probationExtended ? 'Extended Probation' : 'No Probation'}
+                            </span>`
+                        },
+                        {
+                            label: "Employment Status",
+                            value: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                s.status === 'Confirmed'
+                                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                            }">${s.status}</span>`
+                        },
+                        {
+                            label: "Action",
+                            cellClass: "text-right",
+                            value: s.status !== 'Confirmed'
+                                ? `<button type="button" onclick="complete90DayAndConfirm('${s.staffId}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px]">
+                                    Pass 90d & Confirm
+                                  </button>`
+                                : `<span class="text-slate-500 font-mono">Confirmed</span>`
+                        }
+                    ]
+                }))
+            });
+
+            container.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">
+                            ${tab === 'perf_30' ? '30-Day Onboarding KPI Checkpoint' : tab === 'perf_60' ? '60-Day Mid-Probation Appraisal' : '90-Day Final Appraisal & Confirmation Gate'}
+                        </h3>
+                        <p class="text-xs text-slate-400">
+                            ${tab === 'perf_90'
+                                ? 'Rule: If there is NO probation extension flag after the 90-day appraisal, the staff is automatically confirmed.'
+                                : 'Tracking structured 30-60-90 day performance milestones across all 10 departments.'}
+                        </p>
+                    </div>
+                </div>
+                ${perfTable}
+            `;
+        }
+
+        function complete90DayAndConfirm(staffId) {
+            const staff = state.staffList.find(s => s.staffId === staffId);
+            if (!staff) return;
+            staff.perf30 = "Passed (88%)";
+            staff.perf60 = "Passed (90%)";
+            staff.perf90 = "Passed (93%)";
+            staff.probationExtended = false;
+            staff.status = "Confirmed";
+            updateGlobalKPIs();
+            showToast(`${staff.name} (${staff.staffId}) passed 90-day appraisal with no probation extension and is now CONFIRMED!`);
+            renderActiveView();
+        }
+
+        function renderMasterStaffModule(container, tab) {
+            const list = getFilteredStaff();
+
+            if (tab === 'mst_directory') {
+                const directoryTable = renderResponsiveTable({
+                    wrapperClass: "max-h-[500px] lg:overflow-y-auto",
+                    tableId: "master-staff-table",
+                    headers: [
+                        { label: "Staff ID" },
+                        { label: "Full Name" },
+                        { label: "Current Dept (SCD2)" },
+                        { label: "Grade Level" },
+                        { label: "Job Role" },
+                        { label: "Dept Start Date" },
+                        { label: "Status" },
+                        { label: "Details Offcanvas", alignClass: "text-right" }
+                    ],
+                    rows: list.map(s => {
+                        const currentSCD = s.scd2History.find(h => h.is_current) || s.scd2History[s.scd2History.length - 1];
+                        return {
+                            rowClass: "cursor-pointer",
+                            rowAttrs: `onclick="openStaffOffcanvas('${s.staffId}')"`,
+                            cells: [
+                                { label: "Staff ID", value: `<span class="font-mono font-bold text-blue-300">${s.staffId}</span>` },
+                                {
+                                    label: "Full Name",
+                                    value: `<div class="font-semibold text-white">${s.name}</div><div class="text-[11px] text-slate-400">${s.email}</div>`
+                                },
+                                { label: "Current Dept (SCD2)", value: `<span class="px-2.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[11px] font-semibold">${s.department}</span>` },
+                                { label: "Grade Level", value: `<span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 text-[11px] font-semibold">${s.grade}</span>` },
+                                { label: "Job Role", value: `<span class="text-slate-300">${s.role}</span>` },
+                                { label: "Dept Start Date", value: `<span class="font-mono text-emerald-400">${currentSCD.start_date}</span>` },
+                                {
+                                    label: "Status",
+                                    value: `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                        s.status === 'Confirmed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'
+                                    }">${s.status}</span>`
+                                },
+                                {
+                                    label: "Details Offcanvas",
+                                    cellClass: "text-right",
+                                    value: `<button type="button" onclick="event.stopPropagation(); openStaffOffcanvas('${s.staffId}')"
+                                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-500 hover:text-white text-blue-300 font-bold text-[11px] transition">
+                                        <i class="fa-solid fa-id-badge mr-1"></i> View Offcanvas
+                                    </button>`
+                                }
+                            ]
+                        };
+                    })
+                });
+
+                container.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Master Staff Roster (${list.length} Active Records)</h3>
+                            <p class="text-xs text-slate-400">Tap or click any staff card/row or <strong>"View Offcanvas"</strong> to open the slide-over SCD2 department history drawer</p>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <input type="text" id="master-search-input" onkeyup="filterMasterTable()" placeholder="Search name, ID, role or grade..."
+                                class="w-full sm:w-64 bg-[#090e1a] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                    </div>
+                    ${directoryTable}
+                `;
+            } else if (tab === 'mst_scd2_ledger') {
+                const allSCD2Rows = [];
+                list.forEach(s => {
+                    s.scd2History.forEach(h => {
+                        allSCD2Rows.push({
+                            staffId: s.staffId,
+                            name: s.name,
+                            ...h
+                        });
+                    });
+                });
+
+                const ledgerTable = renderResponsiveTable({
+                    wrapperClass: "max-h-[500px] lg:overflow-y-auto",
+                    headers: [
+                        { label: "Staff ID" },
+                        { label: "Employee" },
+                        { label: "Department" },
+                        { label: "Grade & Job Role" },
+                        { label: "Start Date" },
+                        { label: "End Date" },
+                        { label: "SCD2 Row Flag" }
+                    ],
+                    rows: allSCD2Rows.map(r => ({
+                        cells: [
+                            { label: "Staff ID", value: `<span class="font-mono text-blue-300 font-bold">${r.staffId}</span>` },
+                            { label: "Employee", value: `<span class="font-semibold text-white">${r.name}</span>` },
+                            { label: "Department", value: `<span class="font-mono text-slate-200">${r.department}</span>` },
+                            { label: "Grade & Job Role", value: `<span class="text-slate-300">${r.grade} • ${r.role}</span>` },
+                            { label: "Start Date", value: `<span class="font-mono text-emerald-400">${r.start_date}</span>` },
+                            { label: "End Date", value: `<span class="font-mono ${r.end_date ? 'text-rose-400' : 'text-slate-500'}">${r.end_date ? r.end_date : 'ACTIVE (NULL)'}</span>` },
+                            {
+                                label: "SCD2 Row Flag",
+                                value: `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                                    r.is_current ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'
+                                }">${r.is_current ? 'CURRENT (Y)' : 'CLOSED (N)'}</span>`
+                            }
+                        ]
+                    }))
+                });
+
+                container.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-white">Slowly Changing Dimension Type 2 (SCD2) Department Ledger</h3>
+                        <p class="text-xs text-slate-400">Audit trail of all open (<code>end_date = NULL</code>) and closed historical department assignments</p>
+                    </div>
+                    ${ledgerTable}
+                `;
+            }
+        }
+
+        function filterMasterTable() {
+            const q = document.getElementById('master-search-input').value.toLowerCase();
+            const items = document.querySelectorAll('#module-content-area .responsive-record-item');
+            items.forEach(item => {
+                item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+
+        function openStaffOffcanvas(staffId) {
+            const staff = state.staffList.find(s => s.staffId === staffId);
+            if (!staff) return;
+
+            const initials = staff.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+            document.getElementById('oc-avatar').textContent = initials;
+            document.getElementById('oc-name').textContent = staff.name;
+            document.getElementById('oc-staff-id').textContent = staff.staffId;
+            document.getElementById('oc-role-dept').textContent = `${staff.role} • ${staff.grade} • ${staff.department}`;
+
+            document.getElementById('oc-transfer-btn').onclick = () => {
+                closeStaffOffcanvas();
+                openTransferModal(staff.staffId);
+            };
+
+            const totalCOE = staff.grossSalary + staff.employerPension + staff.employerNSITF + staff.hmoAnnualMonthly;
+
+            document.getElementById('oc-body').innerHTML = `
+                <div class="p-4 rounded-xl bg-[#111827] border border-blue-500/30 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-300 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>SCD Type 2 Department History & Tenure</span>
+                        </h4>
+                        <span class="text-[11px] font-mono text-slate-400">${staff.scd2History.length} Record(s)</span>
+                    </div>
+
+                    <div class="relative border-l-2 border-slate-700 ml-2.5 pl-5 space-y-4 py-1">
+                        ${staff.scd2History.slice().reverse().map(h => {
+                            const durationText = calculateTenure(h.start_date, h.end_date);
+                            return `
+                            <div class="relative">
+                                <span class="w-3 h-3 rounded-full absolute -left-[27px] top-1 ${
+                                    h.is_current ? 'bg-emerald-400 ring-4 ring-emerald-500/20' : 'bg-slate-500'
+                                }"></span>
+                                <div class="p-3 rounded-lg bg-[#090e1a] border ${h.is_current ? 'border-emerald-500/40' : 'border-slate-800'}">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-white">${h.department}</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                                            h.is_current ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'
+                                        }">${h.is_current ? 'ACTIVE DEPT' : 'CLOSED'}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-300 mt-0.5">${h.role} • <span class="text-blue-300">${h.grade}</span></p>
+                                    <div class="mt-2 pt-2 border-t border-slate-800/80 flex flex-wrap justify-between gap-2 text-[11px] font-mono">
+                                        <span class="text-emerald-400">Start: ${h.start_date}</span>
+                                        <span class="${h.end_date ? 'text-rose-400' : 'text-amber-400'}">End: ${h.end_date ? h.end_date : 'Present'}</span>
+                                        <span class="text-slate-400">Period: ${durationText}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `}).join('')}
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-[#111827] border border-slate-800 space-y-3">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">HR Operations & Verification Credentials</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-2.5 rounded-lg bg-[#090e1a] border border-slate-800">
+                            <span class="text-slate-400 block text-[11px]">Medical Background</span>
+                            <span class="font-bold text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>${staff.medicalCheck}</span>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-[#090e1a] border border-slate-800">
+                            <span class="text-slate-400 block text-[11px]">Criminal Background</span>
+                            <span class="font-bold text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>${staff.criminalCheck}</span>
+                        </div>
+                        <div class="sm:col-span-2 p-2.5 rounded-lg bg-[#090e1a] border border-slate-800">
+                            <span class="text-slate-400 block text-[11px]">Logged Education Qualification</span>
+                            <span class="font-semibold text-white">${staff.education}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-[#111827] border border-slate-800 space-y-3">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-400">Compensation & Monthly Cost of Employing</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+                        <div class="p-2.5 rounded-lg bg-[#090e1a] border border-slate-800">
+                            <span class="text-slate-400 font-sans block text-[11px]">Monthly Gross Salary</span>
+                            <span class="font-bold text-white">${formatNaira(staff.grossSalary)}</span>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-[#090e1a] border border-slate-800">
+                            <span class="text-slate-400 font-sans block text-[11px]">Total Cost of Employing</span>
+                            <span class="font-bold text-amber-400">${formatNaira(totalCOE)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-[#111827] border border-slate-800 space-y-2">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-400">Performance & Confirmation Lifecycle</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs font-mono">
+                        <div class="p-2 rounded bg-[#090e1a] border border-slate-800">
+                            <span class="block text-[10px] text-slate-400 font-sans">30-Days</span>
+                            <span class="text-emerald-400 font-bold">${staff.perf30}</span>
+                        </div>
+                        <div class="p-2 rounded bg-[#090e1a] border border-slate-800">
+                            <span class="block text-[10px] text-slate-400 font-sans">60-Days</span>
+                            <span class="text-emerald-400 font-bold">${staff.perf60}</span>
+                        </div>
+                        <div class="p-2 rounded bg-[#090e1a] border border-slate-800">
+                            <span class="block text-[10px] text-slate-400 font-sans">90-Days</span>
+                            <span class="text-emerald-400 font-bold">${staff.perf90}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('staff-offcanvas-backdrop').classList.remove('hidden');
+            document.getElementById('staff-offcanvas').classList.remove('translate-x-full');
+        }
+
+        function closeStaffOffcanvas() {
+            document.getElementById('staff-offcanvas-backdrop').classList.add('hidden');
+            document.getElementById('staff-offcanvas').classList.add('translate-x-full');
+        }
+
+        function openAddStaffModal() {
+            const modal = document.getElementById('add-staff-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddStaffModal() {
+            const modal = document.getElementById('add-staff-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleCreateNewStaff(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-staff-name').value.trim();
+            const email = document.getElementById('new-staff-email').value.trim();
+            const dept = document.getElementById('new-staff-dept').value;
+            const role = document.getElementById('new-staff-role').value.trim();
+            const grade = document.getElementById('new-staff-grade').value;
+            const gender = document.getElementById('new-staff-gender').value;
+            const startDate = document.getElementById('new-staff-start').value;
+            const gross = Number(document.getElementById('new-staff-salary').value);
+            const edu = document.getElementById('new-staff-edu').value.trim();
+            const medPassed = document.getElementById('new-staff-med').checked;
+            const crimPassed = document.getElementById('new-staff-crim').checked;
+
+            if (!medPassed || !crimPassed) {
+                state.onboardingQueue.unshift({
+                    tempId: `ONB-${Math.floor(910 + Math.random() * 85)}`,
+                    name, email, dept, grade, role,
+                    grossSalary: gross,
+                    medicalStatus: medPassed ? "Passed" : "Pending Lab Result",
+                    criminalStatus: crimPassed ? "Passed" : "Pending Police Clearance",
+                    educationLogged: "",
+                    generatedStaffId: null,
+                    converted: false
+                });
+                updateGlobalKPIs();
+                closeAddStaffModal();
+                switchModule('hrops');
+                showToast(`${name} added to HR Operations queue pending background checks.`);
+                return;
+            }
+
+            const newStaffId = `PT-${1001 + state.staffList.length}`;
+            state.staffList.unshift({
+                id: state.staffList.length + 1,
+                staffId: newStaffId,
+                name,
+                email,
+                gender,
+                department: dept,
+                grade,
+                role,
+                jobType: grade === "Trainee" ? "Graduate Trainee" : "Full-Time",
+                grossSalary: gross,
+                basicSalary: Math.round(gross * 0.50),
+                housingAllowance: Math.round(gross * 0.25),
+                transportAllowance: Math.round(gross * 0.15),
+                utilityAllowance: Math.round(gross * 0.10),
+                employerPension: Math.round(gross * 0.10),
+                employerNSITF: Math.round(gross * 0.01),
+                hmoAnnualMonthly: 18500,
+                medicalCheck: "Passed",
+                criminalCheck: "Passed",
+                education: edu,
+                idGenerated: true,
+                perf30: "Due in 30d",
+                perf60: "Pending",
+                perf90: "Pending",
+                probationExtended: false,
+                status: "Probation (New Hire)",
+                scd2History: [{
+                    department: dept,
+                    grade: grade,
+                    role: role,
+                    start_date: startDate,
+                    end_date: null,
+                    is_current: true
+                }]
+            });
+
+            updateGlobalKPIs();
+            closeAddStaffModal();
+            switchModule('master');
+            showToast(`New Staff ${name} (${newStaffId}) onboarded into ${dept} as ${grade} with active SCD2 record!`);
+        }
+
+        function openTransferModal(preselectStaffId = null) {
+            const select = document.getElementById('transfer-staff-select');
+            select.innerHTML = state.staffList.map(s =>
+                `<option value="${s.staffId}" ${s.staffId === preselectStaffId ? 'selected' : ''}>${s.staffId} — ${s.name} (${s.department} • ${s.grade})</option>`
+            ).join('');
+
+            updateTransferCurrentInfo();
+            const modal = document.getElementById('transfer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTransferModal() {
+            const modal = document.getElementById('transfer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateTransferCurrentInfo() {
+            const staffId = document.getElementById('transfer-staff-select').value;
+            const staff = state.staffList.find(s => s.staffId === staffId);
+            if (!staff) return;
+            const activeRec = staff.scd2History.find(h => h.is_current);
+            document.getElementById('transfer-new-grade').value = staff.grade;
+            document.getElementById('transfer-new-role').value = staff.role;
+            document.getElementById('transfer-current-box').innerHTML = `
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Current Active Department:</span>
+                    <span class="font-bold text-amber-400">${staff.department}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Current Grade & Role:</span>
+                    <span class="text-blue-300 font-semibold">${staff.grade} • ${staff.role}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Current Dept Start Date:</span>
+                    <span class="font-mono text-emerald-400">${activeRec ? activeRec.start_date : 'N/A'}</span>
+                </div>
+            `;
+        }
+
+        function handleSCD2Transfer(event) {
+            event.preventDefault();
+            const staffId = document.getElementById('transfer-staff-select').value;
+            const newDept = document.getElementById('transfer-new-dept').value;
+            const newGrade = document.getElementById('transfer-new-grade').value;
+            const newRole = document.getElementById('transfer-new-role').value.trim();
+            const newStartDate = document.getElementById('transfer-start-date').value;
+
+            const staff = state.staffList.find(s => s.staffId === staffId);
+            if (!staff) return;
+
+            if (staff.department === newDept && staff.grade === newGrade && staff.role === newRole) {
+                showToast(`No department, grade, or role change detected for ${staff.name}.`);
+                return;
+            }
+
+            const currentActiveRow = staff.scd2History.find(h => h.is_current);
+            const prevDeptName = staff.department;
+            if (currentActiveRow) {
+                currentActiveRow.end_date = newStartDate;
+                currentActiveRow.is_current = false;
+            }
+
+            staff.scd2History.push({
+                department: newDept,
+                grade: newGrade,
+                role: newRole,
+                start_date: newStartDate,
+                end_date: null,
+                is_current: true
+            });
+
+            staff.department = newDept;
+            staff.grade = newGrade;
+            staff.role = newRole;
+
+            updateGlobalKPIs();
+            closeTransferModal();
+            renderActiveView();
+            showToast(`Transfer Executed: Closed ${prevDeptName} on ${newStartDate} & opened ${newDept} (${newGrade}) for ${staff.name}!`);
+        }
+
+        function formatNaira(amount) {
+            return '₦' + Number(amount).toLocaleString('en-NG');
+        }
+
+        function statusPill(val) {
+            const passed = val === 'Passed';
+            return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                passed ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+            }">${val}</span>`;
+        }
+
+        function calculateTenure(startStr, endStr) {
+            const start = new Date(startStr);
+            const end = endStr ? new Date(endStr) : new Date('2026-12-09');
+            const diffDays = Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)));
+            if (diffDays < 30) return `${diffDays} days`;
+            const months = Math.floor(diffDays / 30);
+            const remDays = diffDays % 30;
+            return remDays > 0 ? `${months} mos, ${remDays}d` : `${months} mos`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('erp-toast');
+            document.getElementById('erp-toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 4200);
+        }
+
+        function resetDemoData() {
+            buildSeedDataset();
+            updateGlobalKPIs();
+            renderActiveView();
+            showToast("Reset complete: 50 PetalsTech datasets & SCD2 histories restored.");
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && state.mobileMenuOpen) {
+                closeSidebar();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024 && state.mobileMenuOpen) {
+                closeSidebar();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('sidebar-brand-logo').innerHTML = getBrandLogoHTML('h-8 w-auto');
+            let savedTheme = 'dark';
+            try {
+                savedTheme = localStorage.getItem('petalstech_erp_theme') || 'dark';
+            } catch (_) {}
+            applyThemeMode(savedTheme);
+            buildSeedDataset();
+            updateGlobalKPIs();
+            switchModule('home');
+            closeSidebar();
+        });
+    </script>
+    <script>
+      // 1. Disable Right-Click (Context Menu)
+      document.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+      });
+
+      // 2. Disable Keyboard Shortcuts for Developer Tools and Source Code
+      document.addEventListener('keydown', function(e) {
+          // Disable F12 (Standard Dev Tools key)
+          if (e.key === 'F12' || e.keyCode === 123) {
+              e.preventDefault();
+          }
+          
+          // Disable Ctrl+U or Cmd+U (View Page Source)
+          if (e.ctrlKey && (e.key === 'u' || e.key === 'U' || e.keyCode === 85)) {
+              e.preventDefault();
+          }
+          
+          // Disable Ctrl+Shift+I or Cmd+Option+I (Inspect Element)
+          if (e.ctrlKey && e.shiftKey && (e.key === 'i' || e.key === 'I' || e.keyCode === 73)) {
+              e.preventDefault();
+          }
+          
+          // Disable Ctrl+Shift+J or Cmd+Option+J (Console)
+          if (e.ctrlKey && e.shiftKey && (e.key === 'j' || e.key === 'J' || e.keyCode === 74)) {
+              e.preventDefault();
+          }
+          
+          // Disable Ctrl+S or Cmd+S (Save Page as HTML)
+          if (e.ctrlKey && (e.key === 's' || e.key === 'S' || e.keyCode === 83)) {
+              e.preventDefault();
+          }
+          
+          // Disable Ctrl+P or Cmd+P (Print Page - sometimes used to extract data)
+          if (e.ctrlKey && (e.key === 'p' || e.key === 'P' || e.keyCode === 80)) {
+              e.preventDefault();
+          }
+      });
+    </script>
+ 
+</body>
+</html>
